@@ -1,0 +1,61 @@
+import datetime
+import os
+import re
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from pvreport import demo_data, load_config, read_csv, render_report, summarize, write_csv  # noqa: E402
+from pvreport.get_data import archiver_http_url  # noqa: E402
+from pvreport.render_report import downsample  # noqa: E402
+
+T0 = datetime.datetime(2026, 12, 1)
+DAY = datetime.timedelta(days=1)
+
+
+class PvReportTests(unittest.TestCase):
+    def test_value_before_the_period_holds_and_mean_is_time_weighted(self):
+        points = [(T0 - DAY, 10.0), (T0 + 3 * DAY, 20.0)]  # 10 for 3 days, then 20 for 1 day
+        stats = summarize(points, T0, T0 + 4 * DAY)
+        self.assertEqual((stats["min"], stats["max"], stats["last"]), (10.0, 20.0, 20.0))
+        self.assertAlmostEqual(stats["mean"], 12.5)
+
+    def test_change_per_day_since_the_last_refill(self):
+        # LN2 level: -1 %/day, refilled to 75 % on day 5, then -0.5 %/day
+        points = [(T0 + i * DAY / 4, 50 - i / 4) for i in range(20)]
+        points += [(T0 + 5 * DAY + i * DAY / 4, 75 - 0.5 * i / 4) for i in range(20)]
+        stats = summarize(points, T0, T0 + 10 * DAY, rate=True)
+        self.assertAlmostEqual(stats["per_day"], -0.5)
+        self.assertIsNone(summarize(points, T0, T0 + 10 * DAY)["per_day"])
+
+    def test_downsample_keeps_a_short_spike(self):
+        points = [(T0 + datetime.timedelta(seconds=s), 1.0) for s in range(0, 86400, 10)]
+        points[4000] = (points[4000][0], 50.0)
+        small = downsample(points, T0, T0 + DAY, 100)
+        self.assertLess(len(small), 400)
+        self.assertEqual(max(v for _, v in small), 50.0)
+
+    def test_csv_round_trip(self):
+        data = {"XF:03IDC-VA{ES:1-TCG:1}P-I": [(T0, 0.25), (T0 + DAY, 0.75)]}
+        with tempfile.TemporaryDirectory() as folder:
+            path = write_csv(os.path.join(folder, "pv.csv"), data)
+            self.assertEqual(read_csv(path), data)
+
+    def test_css_archiver_address_works_with_arvpyf(self):
+        self.assertEqual(archiver_http_url("pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval"),
+                         "http://epics-services-hxn.nsls2.bnl.local:10368")
+
+    def test_page_works_offline_one_page_per_group_and_unset_pvs_listed(self):
+        params = load_config()
+        page = render_report(params, demo_data(params, T0, T0 + 14 * DAY), T0, T0 + 14 * DAY, source="demo")
+        self.assertEqual(page.count('<section class="page'), len(params["groups"]) + 1)
+        self.assertNotRegex(page, r'(src|href)="https?://')
+        self.assertIn("DEMO DATA", page)
+        self.assertIn("PV names still missing", page)
+        self.assertEqual(len(re.findall(r'class="curve"', page)),
+                         sum(1 for g in params["groups"] for i in g["pvs"] if i.get("pv")))
+
+
+if __name__ == "__main__":
+    unittest.main()

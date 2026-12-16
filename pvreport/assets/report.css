@@ -1,0 +1,61 @@
+body { margin: 0; background: #eef0f3; color: #1d232b; font: 14px/1.4 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.toolbar { position: sticky; top: 0; z-index: 5; display: flex; gap: 8px; align-items: center; padding: 8px 16px;
+  background: #24303f; }
+.toolbar button { font: inherit; padding: 5px 14px; border: 0; border-radius: 5px; background: #fff; color: #24303f; cursor: pointer; }
+.toolbar button:hover { background: #dbe7f5; }
+.toolbar .saved { color: #ffd479; font-size: 13px; }
+main { max-width: 1180px; margin: 0 auto; padding: 16px; }
+.page { background: #fff; border-radius: 6px; box-shadow: 0 1px 4px rgba(0, 0, 0, .12); padding: 14px 22px 18px; margin: 0 0 18px; }
+.page header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #24303f;
+  margin-bottom: 8px; }
+.page h1, .page h2 { margin: 0 0 4px; font-weight: 600; }
+.page h1 { font-size: 24px; }
+.page h2 { font-size: 19px; }
+.period { color: #555; font-size: 14px; white-space: nowrap; }
+.cover h3 { margin: 16px 0 4px; font-size: 15px; }
+.cover .meta, .cover .hint { color: #555; }
+.cover .checks li { margin-bottom: 4px; word-break: break-word; }
+.demo { background: #fff3cd; border: 1px solid #e0b100; padding: 6px 10px; border-radius: 4px; font-weight: 600; }
+body.demo-data .page:not(.cover) h2::after { content: "  DEMO DATA"; color: #b07d00; font-weight: 700; font-size: 12px; }
+
+.chartbox { position: relative; }
+.chart { display: block; width: 100%; height: auto; font-family: inherit; }
+.chart .frame { fill: none; stroke: #c4c9d0; stroke-width: 1; }
+.chart .grid { stroke: #e3e6ea; stroke-width: 1; }
+.chart .ygrid { stroke: #eef0f2; stroke-width: 1; }
+.chart .tick { font-size: 10px; fill: #555; }
+.chart .label { font-size: 12px; font-weight: 600; }
+.chart .unit { font-size: 10px; fill: #777; }
+.chart .empty { font-size: 11px; fill: #999; font-style: italic; }
+.chart .curve { fill: none; stroke-width: 1.3; stroke-linejoin: round; }
+.chart .ref { stroke-width: 1; stroke-dasharray: 5 4; opacity: .7; }
+.chart .reflabel { font-size: 9px; fill: #555; }
+.chart .cursor { stroke: #24303f; stroke-width: 1; stroke-dasharray: 3 3; }
+.nochart { color: #888; font-style: italic; margin: 10px 0; }
+.readout { position: absolute; pointer-events: none; background: rgba(255, 255, 255, .96); border: 1px solid #c4c9d0;
+  border-radius: 4px; padding: 4px 8px; font-size: 12px; box-shadow: 0 1px 4px rgba(0, 0, 0, .15); white-space: nowrap; }
+.readout b { display: block; margin-bottom: 2px; }
+
+.stats { width: 100%; border-collapse: collapse; margin-top: 6px; font-size: 12px; }
+.stats th { text-align: left; font-weight: 600; color: #444; border-bottom: 1px solid #c4c9d0; padding: 3px 6px; }
+.stats td { border-bottom: 1px solid #eef0f2; padding: 2px 6px; vertical-align: top; }
+.stats .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.stats .pv { font-family: Menlo, Consolas, monospace; font-size: 11px; color: #555; word-break: break-all; }
+.stats .note { color: #a05a00; font-size: 11px; }
+.dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+.notes { min-height: 2.4em; margin-top: 8px; padding: 6px 8px; border: 1px dashed #b8c0ca; border-radius: 4px; white-space: pre-wrap; }
+.notes:empty::before { content: attr(data-placeholder); color: #999; }
+.notes:focus { outline: 2px solid #8fb3df; border-color: transparent; }
+
+@media print {
+  @page { size: landscape; margin: 9mm; }
+  body { background: #fff; font-size: 11px; }
+  .toolbar, .readout, .chart .cursor, .cover .hint { display: none !important; }
+  main { max-width: none; padding: 0; }
+  .page { box-shadow: none; border-radius: 0; padding: 0; margin: 0; break-after: page; }
+  .page:last-child { break-after: auto; }
+  .stats, .stats tr { break-inside: avoid; }
+  .notes { border: 0; padding: 2px 0; }
+  .notes:empty { display: none; }
+  .page a { color: inherit; text-decoration: none; }
+}

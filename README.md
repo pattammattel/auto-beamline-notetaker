@@ -5,6 +5,9 @@ one HTML notebook page you open in any browser, add your own notes to, and save 
 
 No installation beyond Python 3.8+ (standard library only), and no internet needed.
 
+The repo also makes **PV reports** from the EPICS archiver (cryocooler, mono temperatures, beam stability,
+vacuum, ...): see [PV reports from the archiver](#pv-reports-from-the-archiver).
+
 ## Pixi environment
 
 From a computer with [Pixi](https://pixi.sh/) installed:
@@ -13,6 +16,7 @@ From a computer with [Pixi](https://pixi.sh/) installed:
 pixi install
 pixi run test
 pixi run example
+pixi run report-demo
 ```
 
 ## Make notes from a session
@@ -118,6 +122,31 @@ The original `.jsonl` log is never changed. The notebook is a separate file.
 - **Print / PDF** opens the print dialog ("Save as PDF" in the dialog). The buttons and editing controls are
   not printed.
 
+## PV reports from the archiver
+
+`python -m pvreport` reads beamline PVs from the EPICS archiver (with `arvpyf`) and writes one HTML page,
+like the HXN CSS reports: one page per group (storage ring beam, cryocooler, mono temperature and vacuum,
+beam stability X / Y, M1 mirror temperature, FE xBPM sigma, flight tube), each with stacked charts on one
+time axis, a table (last, lowest, highest, average, change per day) and a box for your notes.
+**Print / PDF** in the page makes the PDF (one landscape page per group); **Save page** keeps your notes.
+
+```bash
+pixi run report --since 2026-12-01 --until 2026-12-15                      # beamline computer (archiver)
+pixi run report --since 2026-12-01 --until 2026-12-15 --save-csv dec.csv   # ... and keep the numbers
+pixi run report --since 2026-12-01 --until 2026-12-15 --from-csv dec.csv   # any computer, no archiver
+pixi run report-demo                                                       # made-up data, to try the page
+```
+
+Without `--since` / `--until` it shows the last 14 days. Move the mouse over a chart to read the values at
+that time. "Change per day" is a straight-line fit since the last big jump (refill, pump-down), e.g. the LN2
+level in %/day or the flight tube leak in Torr/day.
+
+The PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
+(`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a plot
+label in the CSS reports or is a guess; a PV with `"pv": ""` is not known yet (cryocooler pressures,
+temperatures and flow, mono and M1 thermocouples, chamber O2). The first page of the report lists both, and
+PVs that gave no data.
+
 ## Files
 
 | file | what it is |
@@ -129,6 +158,10 @@ The original `.jsonl` log is never changed. The notebook is a separate file.
 | `notetaker/config.json` | settings: pause that starts a new section, size of "small" changes, units, ... |
 | `examples/sample_session.jsonl` | a real 2.5 h session (15 Dec 2026, MLL) |
 | `docs/context.md` | where the logs come from (HXN GUI), their format, and the design decisions |
+| `pvreport/get_data.py` | PV data from the archiver, a CSV file, or demo data |
+| `pvreport/render_report.py` | writes the PV report page (charts, tables, notes) |
+| `pvreport/assets/report.css`, `report.js` | look of the report, value read-out, Print / PDF, Save page |
+| `pvreport/config.json` | archiver address, time zone, and the PV groups |
 
 ## Tests
 
