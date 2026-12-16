@@ -19,6 +19,7 @@ import zlib
 
 DEFAULT_CONFIG = os.path.join(os.path.dirname(__file__), "config.json")
 TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+PLACEHOLDER = "ADD-PV-NAME-HERE"
 
 
 def load_config(path=None):
@@ -27,10 +28,15 @@ def load_config(path=None):
         path: config JSON (default: pvreport/config.json)
 
     Returns:
-        params dict
+        params dict; a pv that is still the placeholder ADD-PV-NAME-HERE (or blank) becomes "" = not set yet
     """
     with open(path or DEFAULT_CONFIG, encoding="utf-8") as f:
-        return json.load(f)
+        params = json.load(f)
+    for group in params["groups"]:
+        for item in group["pvs"]:
+            pv = item.get("pv", "").strip()
+            item["pv"] = "" if pv.upper() == PLACEHOLDER else pv
+    return params
 
 
 def report_pvs(params):

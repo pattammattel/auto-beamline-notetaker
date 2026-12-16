@@ -1,5 +1,5 @@
 {
-  "_about": "Settings for the PV report (python -m pvreport). One page per group. Each PV: label, pv (archiver name), unit, source (where the name was found, files in hxn-profile-collection/startup unless named). 'confirmed': false = the name is not in the startup files (taken from a plot label in HXN_CSS_Reports, or a guess): check it in CSS / the archiver. pv \"\" = not known yet, fill it in. Options per PV: log (log scale, for pressures), lines (reference lines, e.g. [0.3]), rate (show the change per day, e.g. LN2 level or flight tube leak rate).",
+  "_about": "Settings for the PV report (python -m pvreport). One page per group. Each PV: label, pv (archiver name), unit, source (where the name was found, files in hxn-profile-collection/startup unless named). 'confirmed': false = the name is not in the startup files (taken from a plot label in HXN_CSS_Reports, or a guess): check it in CSS / the archiver. pv \"ADD-PV-NAME-HERE\" = not known yet: type the archiver name over it. Options per PV: log (log scale, for pressures), lines (reference lines, e.g. [0.3]), rate (show the change per day, e.g. LN2 level or flight tube leak rate).",
   "title": "HXN beamline report",
   "archiver_url": "pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval",
   "timezone": "US/Eastern",
@@ -28,24 +28,24 @@
          "source": "HXN_CSS_Reports plot label (2020/2021 N2 fill level)", "confirmed": false},
         {"label": "Cryocooler filling (V3 valve)", "pv": "XF:03IDA-OP{CC:1}V3_STS", "unit": "",
          "source": "10-optics.py:18", "confirmed": true},
-        {"label": "LN2 bath level", "pv": "", "unit": "%", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "P1 in pressure", "pv": "", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "P2 out pressure", "pv": "", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "T1 in temperature", "pv": "", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "T2 out temperature", "pv": "", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "F1 total flow", "pv": "", "unit": "l/min", "source": "not found - see CSS HXN_CryoCooler.plt"},
-        {"label": "Load power", "pv": "", "unit": "W", "source": "not found - see CSS HXN_CryoCooler.plt"}
+        {"label": "LN2 bath level", "pv": "ADD-PV-NAME-HERE", "unit": "%", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "P1 in pressure", "pv": "ADD-PV-NAME-HERE", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "P2 out pressure", "pv": "ADD-PV-NAME-HERE", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "T1 in temperature", "pv": "ADD-PV-NAME-HERE", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "T2 out temperature", "pv": "ADD-PV-NAME-HERE", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "F1 total flow", "pv": "ADD-PV-NAME-HERE", "unit": "l/min", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "Load power", "pv": "ADD-PV-NAME-HERE", "unit": "W", "source": "not found - see CSS HXN_CryoCooler.plt"}
       ]
     },
     {
       "title": "Monochromator temperature and vacuum",
       "pvs": [
-        {"label": "Crystal 1 - T1", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Crystal 2 - T1", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Crystal 2 - T2", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Compton shield", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Pitch motor", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Roll motor", "pv": "", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Crystal 1 - T1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Crystal 2 - T1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Crystal 2 - T2", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Compton shield", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Pitch motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Roll motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
         {"label": "Mono vacuum (Slit 2 gauge)", "pv": "XF:03IDA-VA{Slt:2-CCG:1}P-I", "unit": "Torr", "log": true,
          "source": "HXN_CSS_Reports plot label (1/27 cryocooler trip)", "confirmed": false},
         {"label": "Mono lateral position", "pv": "XF:03IDA-OP{Mon:1-Ax:X}Mtr", "unit": "mm",
@@ -93,10 +93,10 @@
     {
       "title": "M1 mirror temperature",
       "pvs": [
-        {"label": "Mirror 1 mask", "pv": "", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
-        {"label": "Mirror 1 motor", "pv": "", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
-        {"label": "Mirror 1 blade 1", "pv": "", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
-        {"label": "Mirror 1 blade 2", "pv": "", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
+        {"label": "Mirror 1 mask", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
+        {"label": "Mirror 1 motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
+        {"label": "Mirror 1 blade 1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
+        {"label": "Mirror 1 blade 2", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
         {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA",
          "source": "10-optics.py:15", "confirmed": true}
       ]
@@ -121,7 +121,7 @@
          "lines": [5, 10], "source": "hxn-gui hxn_gui_v3.py:1604", "confirmed": true},
         {"label": "Sample chamber pressure", "pv": "XF:03IDC-VA{VT:Chm-CM:1}P-I", "unit": "Torr",
          "source": "hxn-gui hxn_gui_v3.py:80", "confirmed": true},
-        {"label": "Chamber O2 0-25 % (ioLogik ch2)", "pv": "", "unit": "%",
+        {"label": "Chamber O2 0-25 % (ioLogik ch2)", "pv": "ADD-PV-NAME-HERE", "unit": "%",
          "source": "not found - ioLogik E1242 (10.66.18.88) AI ch2"}
       ]
     }

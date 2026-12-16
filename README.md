@@ -143,7 +143,8 @@ level in %/day or the flight tube leak in Torr/day.
 
 The PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
 (`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a plot
-label in the CSS reports or is a guess; a PV with `"pv": ""` is not known yet (cryocooler pressures,
+label in the CSS reports or is a guess; a PV with `"pv": "ADD-PV-NAME-HERE"` is not known yet: type the
+archiver name over it (cryocooler pressures,
 temperatures and flow, mono and M1 thermocouples, chamber O2). The first page of the report lists both, and
 PVs that gave no data.
 

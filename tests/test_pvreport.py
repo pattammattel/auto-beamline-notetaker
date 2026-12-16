@@ -6,7 +6,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from pvreport import demo_data, load_config, read_csv, render_report, summarize, write_csv  # noqa: E402
+from pvreport import demo_data, load_config, read_csv, render_report, report_pvs, summarize, write_csv  # noqa: E402
 from pvreport.get_data import archiver_http_url  # noqa: E402
 from pvreport.render_report import downsample  # noqa: E402
 
@@ -45,6 +45,11 @@ class PvReportTests(unittest.TestCase):
     def test_css_archiver_address_works_with_arvpyf(self):
         self.assertEqual(archiver_http_url("pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval"),
                          "http://epics-services-hxn.nsls2.bnl.local:10368")
+
+    def test_placeholder_pv_names_are_not_read(self):
+        params = load_config()
+        self.assertNotIn("ADD-PV-NAME-HERE", report_pvs(params))
+        self.assertIn("", [i["pv"] for g in params["groups"] for i in g["pvs"]])
 
     def test_page_works_offline_one_page_per_group_and_unset_pvs_listed(self):
         params = load_config()
