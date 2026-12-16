@@ -81,6 +81,43 @@ class NotesTests(unittest.TestCase):
         self.assertNotRegex(page, r'(src|href)="https?://')  # works offline
         self.assertIn('data-action="images"', page)
 
+    def notes_for(self, header, events):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "log.jsonl")
+            with open(path, "w") as f:
+                for record in [header] + events:
+                    f.write(json.dumps(record) + "\n")
+            return build_notes(*load_log(path), self.params)
+
+    def test_title_is_the_proposal_unless_alignment_time(self):
+        proposal = {"proposal_num": "312345", "title": "Battery cathode imaging", "pi": "Doe", "cycle": "2026-3"}
+        header = {"kind": "session", "start": "2026-12-15T10:00:00", "end": "2026-12-15T11:00:00",
+                  "proposal": proposal, "session_type": "user"}
+        click = {"time": "2026-12-15T10:00:05", "kind": "click", "message": "clicked Go", "where": "Alignment"}
+        self.assertEqual(self.notes_for(header, [click])["title"],
+                         "Proposal 312345 · Battery cathode imaging — Tuesday 15 December 2026")
+        self.assertEqual(self.notes_for({**header, "session_type": "alignment"}, [click])["title"],
+                         "Alignment / beamline time — Tuesday 15 December 2026")
+        self.assertEqual(self.notes["title"], "HXN beamline notes — Tuesday 15 December 2026")  # sample: none
+
+    def test_xrf_plot_line_with_result_and_figure(self):
+        header = {"kind": "session", "start": "2026-12-15T10:00:00"}
+        with tempfile.TemporaryDirectory() as folder:
+            figure = os.path.join(folder, "100005_452233_Cr_erf_fit.png")
+            with open(figure, "wb") as f:
+                f.write(PNG_1PX)
+            plot = {"time": "2026-12-15T10:00:05", "kind": "plot", "where": "Data Aquisition > Plotting",
+                    "message": "Erf fit (edge): scan 452233, Cr, normalized by sclr1_ch4 -> edge = 12.35",
+                    "plot": "erf_fit", "scan_ids": [452233], "element": "Cr", "result": {"edge": 12.35},
+                    "figures": [figure]}
+            notes = self.notes_for(header, [plot])
+            page = render_html(notes, self.params)
+        [item] = notes["sections"][0]["items"]
+        self.assertEqual((item["type"], item["figures"]), ("plot", [figure]))
+        self.assertEqual(notes["summary"]["counts"]["XRF plots"], 1)
+        self.assertIn("Erf fit (edge): scan 452233, Cr", page)
+        self.assertEqual(page.count("data:image/png;base64,"), 1)
+
     def test_unreadable_lines_are_skipped(self):
         with tempfile.TemporaryDirectory() as folder:
             path = os.path.join(folder, "log.jsonl")

@@ -106,6 +106,9 @@ def item_html(item, params, image_dirs, item_id=""):
                 f'<pre class="code"><code>{esc(item["code"])}</code></pre>')
     elif kind == "positions":
         body = positions_html(item, params, image_dirs)
+    elif kind == "plot":
+        figures = "".join(image_html(path, "Saved plot", params, image_dirs) for path in item["figures"])
+        body = f'<div class="what">{esc(item["text"])}</div>{figures}'
     elif kind == "image":
         body = image_html(item["path"], item["label"], params, image_dirs)
     elif kind == "error":
@@ -120,9 +123,13 @@ def item_html(item, params, image_dirs, item_id=""):
 
 def summary_html(notes):
     s = notes["summary"]
-    facts = [("Date", s["date"]), ("Time", f'{s["start"]} – {s["end"]} ({s["duration"]} h)'),
+    p = s["proposal"]
+    facts = [("Session", "Alignment / beamline time" if s.get("session_type") == "alignment" else ""),
+             ("Proposal", p.get("proposal_num", "")), ("Proposal title", p.get("title", "")),
+             ("PI", p.get("pi", "")), ("Cycle", p.get("cycle", "")), ("Experimenters", p.get("experimenters", "")),
+             ("Sample", p.get("sample_or_title", "") if p.get("sample_or_title") != p.get("title") else ""),
+             ("Date", s["date"]), ("Time", f'{s["start"]} – {s["end"]} ({s["duration"]} h)'),
              ("Microscope", s["microscope"]), ("Account", f'{s["user"]} on {s["host"]}')]
-    facts += [(k.replace("_", " ").capitalize(), v) for k, v in s["proposal"].items()]
     facts.append(("GUI areas used", ", ".join(s["areas"])))
     rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
     counts = "".join(f'<span class="pill">{n} {esc(k if n != 1 else k[:-1])}</span>'
@@ -167,7 +174,7 @@ def render_html(notes, params, image_dirs=()):
     notebook_id = f'{notes["summary"]["date"]} {notes["summary"]["start"]} {notes["summary"]["user"]}'
     cells = [summary_html(notes)] + [section_html(n, s, params, image_dirs)
                                      for n, s in enumerate(notes["sections"], start=1)]
-    found = sum(c.count("<img ") for c in cells)
+    found = sum(c.count('<figure class="shot"><img ') for c in cells)
     missing = sum(c.count('class="missing-image"') for c in cells)
     print(f"[NOTES] screenshots: {found} embedded, {missing} not found on this computer")
     return f"""<!DOCTYPE html>

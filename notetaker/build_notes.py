@@ -8,6 +8,7 @@ Note item types (dicts with "type" and "time"):
     action      {"text"}                       a click or a value the user set
     status      {"text", "level"}              a GUI message; level "ok", "warn" or "info"
     code        {"label", "code"}              e.g. a scan plan
+    plot        {"text", "result", "figures"}  an XRF plot / fit, with the figures it saved
     positions   {"trigger", "changes", "groups", "screenshot"}
     image       {"label", "path"}
     error       {"text", "traceback"}
@@ -115,6 +116,11 @@ def event_to_item(event, params, last_positions):
         return {"type": "comment", "time": time, "text": event.get("comment", message)}
     if kind == "scan":
         return {"type": "code", "time": time, "label": "Scan started", "code": message}
+    if kind == "plot":
+        return {"type": "plot", "time": time, "text": message, "result": event.get("result") or {},
+                "figures": event.get("figures") or []}
+    if kind == "proposal":
+        return {"type": "status", "time": time, "text": message, "level": "info"}
     return None
 
 
@@ -152,6 +158,7 @@ def section_headline(section):
         (sum(1 for i in items if i["type"] == "status" and "moved" in i["text"]), "motor move"),
         (sum(1 for i in items if i["type"] == "positions"), "position record"),
         (sum(1 for i in items if i["type"] == "code"), "scan plan"),
+        (sum(1 for i in items if i["type"] == "plot"), "XRF plot"),
         (sum(1 for i in items if i["type"] == "image") + sum(1 for i in items if i.get("screenshot")),
          "screenshot"),
         (sum(1 for i in items if i["type"] == "error"), "error"),
@@ -179,6 +186,7 @@ def summarize(session, events, sections):
         "user": session.get("login_user", ""), "host": session.get("host", ""),
         "microscope": session.get("microscope", ""),
         "proposal": {k: v for k, v in (session.get("proposal") or {}).items() if v},
+        "session_type": session.get("session_type", ""),
         "areas": list(dict.fromkeys(s["area"] for s in sections if s["area"] not in ("General", "Session"))),
         "counts": {
             "motor moves": sum(1 for i in items if i["type"] == "status" and "moved" in i["text"]),
@@ -186,11 +194,32 @@ def summarize(session, events, sections):
             "screenshots": sum(1 for i in items if i["type"] == "image") +
                            sum(1 for i in items if i.get("screenshot")),
             "scan plans": sum(1 for i in items if i["type"] == "code"),
+            "XRF plots": sum(1 for i in items if i["type"] == "plot"),
             "errors": sum(1 for i in items if i["type"] == "error"),
         },
         "attention": list(attention.values()),
         "scan_plans": [i["code"] for i in items if i["type"] == "code"],
     }
+
+
+def notes_title(summary, params):
+    """
+    Title of the notes: the proposal for user experiments, 'Alignment / beamline time' when the session was
+    marked as such in the GUI, else the default title; with the date.
+
+    Example:
+        'Proposal 312345 · Battery cathode imaging — Tuesday 15 December 2026'
+    """
+    proposal, date = summary["proposal"], summary["date"]
+    if summary.get("session_type") == "alignment":
+        name = params["alignment_title"]
+    elif proposal.get("proposal_num") or proposal.get("title"):
+        parts = [f"Proposal {proposal['proposal_num']}" if proposal.get("proposal_num") else "",
+                 proposal.get("title", "")]
+        name = " · ".join(p for p in parts if p)
+    else:
+        name = params["title"]
+    return f"{name} — {date}" if date else name
 
 
 def build_notes(session, events, params):
@@ -246,6 +275,6 @@ def build_notes(session, events, params):
         s["title"], s["headline"] = section_title(s), section_headline(s)
         del s["places"]
     summary = summarize(session, events, sections)
-    title = f"{params['title']} — {summary['date']}" if summary["date"] else params["title"]
+    title = notes_title(summary, params)
     print(f"[NOTES] {len(sections)} sections, {sum(len(s['items']) for s in sections)} items")
     return {"title": title, "summary": summary, "sections": sections}

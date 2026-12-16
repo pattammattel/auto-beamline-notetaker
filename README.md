@@ -5,6 +5,16 @@ one HTML notebook page you open in any browser, add your own notes to, and save 
 
 No installation beyond Python 3.8+ (standard library only), and no internet needed.
 
+## Pixi environment
+
+From a computer with [Pixi](https://pixi.sh/) installed:
+
+```bash
+pixi install
+pixi run test
+pixi run example
+```
+
 ## Make notes from a session
 
 ```bash

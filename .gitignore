@@ -1,5 +1,6 @@
 __pycache__/
 *.pyc
+.pixi/
 .DS_Store
 notes_*.html
 notes_*.pdf

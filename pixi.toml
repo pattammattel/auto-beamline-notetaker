@@ -1,0 +1,11 @@
+[workspace]
+name = "auto-beamline-notetaker"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-64", "osx-arm64", "win-64"]
+
+[dependencies]
+python = ">=3.8"
+
+[tasks]
+test = "python -m unittest discover -s tests"
+example = "python -m notetaker examples/sample_session.jsonl -o notes_demo.html"
