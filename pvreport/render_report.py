@@ -184,7 +184,7 @@ def value_ticks(lo, hi, log=False):
     return ticks
 
 
-def chart_svg(rows, t0, t1, params, chart_id):
+def chart_svg(rows, t0, t1, params, chart_id, budget=470):
     """
     Stacked strip charts that share the time axis.
 
@@ -193,13 +193,14 @@ def chart_svg(rows, t0, t1, params, chart_id):
         t0, t1: period
         params: settings dict (plot_points)
         chart_id: id for the hover read-out
+        budget: height for all strips together (px), smaller when the table under the chart is long
 
     Returns:
         (svg text, hover data dict for the page script)
     """
     # 1. sizes
     n = len(rows)
-    strip = max(46, min(96, 470 // max(n, 1)))
+    strip = max(40, min(96, budget // max(n, 1)))
     top, bottom = 6, 26
     height = top + n * strip + bottom
     x0, x1 = LEFT, WIDTH - RIGHT
@@ -310,7 +311,7 @@ def group_page(n, group, data, problems, t0, t1, params, period):
     for item in group["pvs"]:
         pv = item.get("pv", "")
         if not pv:
-            table.append((item, None, "PV name not set yet"))
+            table.append((item, None, "PV name not set yet", "#d0d4da"))
             continue
         pts = held_points(data.get(pv, []), t0, t1)
         stats = summarize(data.get(pv, []), t0, t1, item.get("rate", False))
@@ -319,21 +320,21 @@ def group_page(n, group, data, problems, t0, t1, params, period):
         status = problems.get(pv) or ("" if stats else "no data")
         if not item.get("confirmed", False):
             status = (status + "; " if status else "") + "name not confirmed"
-        table.append((item, stats, status))
+        table.append((item, stats, status, COLORS[(len(rows) - 1) % len(COLORS)]))  # same colour as its chart
     if rows:
-        svg, hover = chart_svg(rows, t0, t1, params, f"chart{n}")
+        svg, hover = chart_svg(rows, t0, t1, params, f"chart{n}", max(200, 470 - 18 * len(table)))
     else:
         svg, hover = '<p class="nochart">No PV names set for this page yet - add them in config.json.</p>', None
 
     # 2. table
     lines = ['<table class="stats"><thead><tr><th>Signal</th><th>PV</th><th>Last</th><th>Lowest</th>'
              '<th>Highest</th><th>Average</th><th>Change per day</th><th>Note</th></tr></thead><tbody>']
-    for k, (item, stats, status) in enumerate(table):
+    for item, stats, status, color in table:
         unit = item.get("unit", "")
         cells = ["", "", "", "", ""] if not stats else [
             fmt(stats["last"]), fmt(stats["min"]), fmt(stats["max"]), fmt(stats["mean"]),
             f"{stats['per_day']:+.3g} {unit}/day".strip() if stats["per_day"] is not None else ""]
-        lines.append(f'<tr><td><span class="dot" style="background:{COLORS[k % len(COLORS)]}"></span>'
+        lines.append(f'<tr><td><span class="dot" style="background:{color}"></span>'
                      f'{esc(item["label"])}{" [" + esc(unit) + "]" if unit else ""}</td>'
                      f'<td class="pv">{esc(item.get("pv", ""))}</td>'
                      + "".join(f'<td class="num">{esc(c)}</td>' for c in cells)

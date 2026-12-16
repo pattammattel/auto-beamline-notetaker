@@ -222,7 +222,7 @@ def demo_data(params, since, until):
         days = [(t - since).total_seconds() / 86400 for t in times]
         unit, label = item.get("unit", ""), item["label"].lower()
         beam_off = [(d % 7) > 3.3 and (d % 7) < 3.8 for d in days]  # a short beam dump each week
-        if "shutter" in label or "filling" in label:
+        if "shutter" in label or "filling" in label or "running" in label:
             values = [1.0 if off or rng.random() < 0.01 else 0.0 for off in beam_off]
         elif unit == "mA":
             values = [0.0 if off else 400 + rng.gauss(0, 0.3) for off in beam_off]

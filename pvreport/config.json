@@ -9,31 +9,26 @@
     {
       "title": "Storage ring beam and source",
       "pvs": [
-        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA",
-         "source": "10-optics.py:15, 20-detectors.py:308", "confirmed": true},
-        {"label": "FE shutter (1 = closed)", "pv": "XF:03ID-PPS{Sh:FE}Sts:Cls-Sts", "unit": "",
-         "source": "90-alignment.py:2452", "confirmed": true},
-        {"label": "B shutter (1 = closed)", "pv": "XF:03IDB-PPS{PSh}Sts:Cls-Sts", "unit": "",
-         "source": "90-alignment.py:3189", "confirmed": true},
-        {"label": "ID gap", "pv": "SR:C3-ID:G1{IVU20:1-Ax:Gap}-Mtr.RBV", "unit": "µm",
-         "source": "90-alignment.py:2453, 11-machine.py:30", "confirmed": true},
-        {"label": "Mono Bragg angle", "pv": "XF:03IDA-OP{Mon:1-Ax:Bragg}Mtr", "unit": "deg",
-         "source": "10-optics.py:58", "confirmed": true}
+        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA", "source": "10-optics.py:15, 20-detectors.py:308", "confirmed": true},
+        {"label": "FE shutter (1 = closed)", "pv": "XF:03ID-PPS{Sh:FE}Sts:Cls-Sts", "unit": "", "source": "90-alignment.py:2452", "confirmed": true},
+        {"label": "B shutter (1 = closed)", "pv": "XF:03IDB-PPS{PSh}Sts:Cls-Sts", "unit": "", "source": "90-alignment.py:3189", "confirmed": true},
+        {"label": "ID gap", "pv": "SR:C3-ID:G1{IVU20:1-Ax:Gap}-Mtr.RBV", "unit": "µm", "source": "90-alignment.py:2453, 11-machine.py:30", "confirmed": true},
+        {"label": "Mono Bragg angle", "pv": "XF:03IDA-OP{Mon:1-Ax:Bragg}Mtr", "unit": "deg", "source": "10-optics.py:58", "confirmed": true}
       ]
     },
     {
       "title": "Cryocooler (mono LN2)",
       "pvs": [
-        {"label": "LN2 HP loop level", "pv": "XF:03IDA-OP{CC:1}L2Level_MON", "unit": "%", "rate": true,
-         "source": "HXN_CSS_Reports plot label (2020/2021 N2 fill level)", "confirmed": false},
-        {"label": "Cryocooler filling (V3 valve)", "pv": "XF:03IDA-OP{CC:1}V3_STS", "unit": "",
-         "source": "10-optics.py:18", "confirmed": true},
+        {"label": "LN2 HP loop level", "pv": "XF:03IDA-OP{CC:1}L2Level_MON", "unit": "%", "rate": true, "source": "HXN_CSS_Reports plot label (2020/2021 N2 fill level)", "confirmed": false},
+        {"label": "Cryocooler filling (V3 valve)", "pv": "XF:03IDA-OP{CC:1}V3_STS", "unit": "", "source": "10-optics.py:18", "confirmed": true},
         {"label": "LN2 bath level", "pv": "ADD-PV-NAME-HERE", "unit": "%", "source": "not found - see CSS HXN_CryoCooler.plt"},
         {"label": "P1 in pressure", "pv": "ADD-PV-NAME-HERE", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
         {"label": "P2 out pressure", "pv": "ADD-PV-NAME-HERE", "unit": "mbarg", "source": "not found - see CSS HXN_CryoCooler.plt"},
         {"label": "T1 in temperature", "pv": "ADD-PV-NAME-HERE", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
         {"label": "T2 out temperature", "pv": "ADD-PV-NAME-HERE", "unit": "K", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "T10 temperature", "pv": "ADD-PV-NAME-HERE", "unit": "K", "source": "not found - CSS cool-down plot (T10)"},
         {"label": "F1 total flow", "pv": "ADD-PV-NAME-HERE", "unit": "l/min", "source": "not found - see CSS HXN_CryoCooler.plt"},
+        {"label": "F2 HP loop flow", "pv": "ADD-PV-NAME-HERE", "unit": "l/min", "source": "not found - see CSS HXN_CryoCooler.plt"},
         {"label": "Load power", "pv": "ADD-PV-NAME-HERE", "unit": "W", "source": "not found - see CSS HXN_CryoCooler.plt"}
       ]
     },
@@ -41,53 +36,48 @@
       "title": "Monochromator temperature and vacuum",
       "pvs": [
         {"label": "Crystal 1 - T1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
+        {"label": "Crystal 1 - T2", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - Mon:HDCM TC panel"},
         {"label": "Crystal 2 - T1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
         {"label": "Crystal 2 - T2", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
         {"label": "Compton shield", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
         {"label": "Pitch motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
         {"label": "Roll motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS HXN_MonoTemp_RS.plt"},
-        {"label": "Mono vacuum (Slit 2 gauge)", "pv": "XF:03IDA-VA{Slt:2-CCG:1}P-I", "unit": "Torr", "log": true,
-         "source": "HXN_CSS_Reports plot label (1/27 cryocooler trip)", "confirmed": false},
-        {"label": "Mono lateral position", "pv": "XF:03IDA-OP{Mon:1-Ax:X}Mtr", "unit": "mm",
-         "source": "10-optics.py:69", "confirmed": true},
-        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA",
-         "source": "10-optics.py:15", "confirmed": true}
+        {"label": "Mask", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - Mon:HDCM TC panel"},
+        {"label": "Mono vacuum (Slit 2 gauge)", "pv": "XF:03IDA-VA{Slt:2-CCG:1}P-I", "unit": "Torr", "log": true, "source": "HXN_CSS_Reports plot label (1/27 cryocooler trip)", "confirmed": false},
+        {"label": "Mono lateral position", "pv": "XF:03IDA-OP{Mon:1-Ax:X}Mtr", "unit": "mm", "source": "10-optics.py:69", "confirmed": true},
+        {"label": "Energy setpoint", "pv": "XF:03ID{}Energy-SP", "unit": "keV", "source": "10-optics.py:56", "confirmed": true},
+        {"label": "ID gap", "pv": "SR:C3-ID:G1{IVU20:1-Ax:Gap}-Mtr.RBV", "unit": "µm", "source": "90-alignment.py:2453", "confirmed": true},
+        {"label": "FE shutter (1 = closed)", "pv": "XF:03ID-PPS{Sh:FE}Sts:Cls-Sts", "unit": "", "source": "90-alignment.py:2452", "confirmed": true},
+        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA", "source": "10-optics.py:15", "confirmed": true}
       ]
     },
     {
       "title": "Beam stability - X",
       "pvs": [
-        {"label": "FE xBPM X", "pv": "SR:C03-BI{XBPM:1}Pos:X-I", "unit": "mm",
-         "source": "20-detectors.py:286, 290", "confirmed": true},
-        {"label": "B-hutch xBPM X", "pv": "XF:03ID-BI{EM:BPM1}PosX:MeanValue_RBV", "unit": "",
-         "source": "20-detectors.py:297, 71-energy.py:35", "confirmed": true},
-        {"label": "B-hutch feedback X setpoint", "pv": "XF:03ID-BI{EM:BPM1}fast_pidX.VAL", "unit": "",
-         "source": "90-alignment.py:3348", "confirmed": true},
-        {"label": "IC 1 (scaler 2 ch 2)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.B", "unit": "counts",
-         "source": "90-alignment.py:3134", "confirmed": true},
-        {"label": "IC 3 (scaler 2 ch 4)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.D", "unit": "counts",
-         "source": "80-uscan.py:368", "confirmed": true},
-        {"label": "SSA2 H gap", "pv": "XF:03IDC-OP{Slt:SSA2-Ax:XAp}Mtr", "unit": "mm",
-         "source": "71-energy.py:277, 12-endstation.py:49", "confirmed": true}
+        {"label": "FE xBPM X", "pv": "SR:C03-BI{XBPM:1}Pos:X-I", "unit": "mm", "source": "20-detectors.py:286, 290", "confirmed": true},
+        {"label": "FE xBPM X setpoint", "pv": "ADD-PV-NAME-HERE", "unit": "mm", "source": "not found - see CSS HXN_XbeamStability.plt"},
+        {"label": "B-hutch xBPM X", "pv": "XF:03ID-BI{EM:BPM1}PosX:MeanValue_RBV", "unit": "", "source": "20-detectors.py:297, 71-energy.py:35", "confirmed": true},
+        {"label": "B-hutch feedback X setpoint", "pv": "XF:03ID-BI{EM:BPM1}fast_pidX.VAL", "unit": "", "source": "90-alignment.py:3348", "confirmed": true},
+        {"label": "IC 1 (scaler 2 ch 2)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.B", "unit": "counts", "source": "90-alignment.py:3134", "confirmed": true},
+        {"label": "IC 2 (scaler 2 ch 3)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.C", "unit": "counts", "source": "guess: scaler 2 ch 3, between IC 1 (.B) and IC 3 (.D)", "confirmed": false},
+        {"label": "IC 3 (scaler 2 ch 4)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.D", "unit": "counts", "source": "80-uscan.py:368", "confirmed": true},
+        {"label": "SSA2 H gap", "pv": "XF:03IDC-OP{Slt:SSA2-Ax:XAp}Mtr", "unit": "mm", "source": "71-energy.py:277, 12-endstation.py:49", "confirmed": true},
+        {"label": "SSA2 V gap", "pv": "XF:03IDC-OP{Slt:SSA2-Ax:YAp}Mtr", "unit": "mm", "source": "71-energy.py:278, 12-endstation.py:50", "confirmed": true},
+        {"label": "Scan running", "pv": "XF:03IDC-ES{Status}ScanRunning-I", "unit": "", "source": "00-startup.py:414", "confirmed": true}
       ]
     },
     {
       "title": "Beam stability - Y",
       "pvs": [
-        {"label": "FE xBPM Y", "pv": "SR:C03-BI{XBPM:1}Pos:Y-I", "unit": "mm",
-         "source": "20-detectors.py:287, 290", "confirmed": true},
-        {"label": "B-hutch xBPM Y", "pv": "XF:03ID-BI{EM:BPM1}PosY:MeanValue_RBV", "unit": "",
-         "source": "20-detectors.py:298", "confirmed": true},
-        {"label": "B-hutch feedback Y setpoint", "pv": "XF:03ID-BI{EM:BPM1}fast_pidY.VAL", "unit": "",
-         "source": "90-alignment.py:3406", "confirmed": true},
-        {"label": "C-hutch xBPM Y", "pv": "XF:03ID-BI{EM:BPM2}PosY:MeanValue_RBV", "unit": "",
-         "source": "20-detectors.py:295", "confirmed": true},
-        {"label": "IC 1 (scaler 2 ch 2)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.B", "unit": "counts",
-         "source": "90-alignment.py:3134", "confirmed": true},
-        {"label": "IC 3 (scaler 2 ch 4)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.D", "unit": "counts",
-         "source": "80-uscan.py:368", "confirmed": true},
-        {"label": "SSA2 V gap", "pv": "XF:03IDC-OP{Slt:SSA2-Ax:YAp}Mtr", "unit": "mm",
-         "source": "71-energy.py:278, 12-endstation.py:50", "confirmed": true}
+        {"label": "FE xBPM Y", "pv": "SR:C03-BI{XBPM:1}Pos:Y-I", "unit": "mm", "source": "20-detectors.py:287, 290", "confirmed": true},
+        {"label": "FE xBPM Y setpoint", "pv": "ADD-PV-NAME-HERE", "unit": "mm", "source": "not found - see CSS HXN_YBeamStability.plt"},
+        {"label": "B-hutch xBPM Y", "pv": "XF:03ID-BI{EM:BPM1}PosY:MeanValue_RBV", "unit": "", "source": "20-detectors.py:298", "confirmed": true},
+        {"label": "B-hutch feedback Y setpoint", "pv": "XF:03ID-BI{EM:BPM1}fast_pidY.VAL", "unit": "", "source": "90-alignment.py:3406", "confirmed": true},
+        {"label": "C-hutch xBPM Y", "pv": "XF:03ID-BI{EM:BPM2}PosY:MeanValue_RBV", "unit": "", "source": "20-detectors.py:295", "confirmed": true},
+        {"label": "IC 1 (scaler 2 ch 2)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.B", "unit": "counts", "source": "90-alignment.py:3134", "confirmed": true},
+        {"label": "IC 2 (scaler 2 ch 3)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.C", "unit": "counts", "source": "guess: scaler 2 ch 3, between IC 1 (.B) and IC 3 (.D)", "confirmed": false},
+        {"label": "IC 3 (scaler 2 ch 4)", "pv": "XF:03IDC-ES{Sclr:2}_cts1.D", "unit": "counts", "source": "80-uscan.py:368", "confirmed": true},
+        {"label": "SSA2 V gap", "pv": "XF:03IDC-OP{Slt:SSA2-Ax:YAp}Mtr", "unit": "mm", "source": "71-energy.py:278, 12-endstation.py:50", "confirmed": true}
       ]
     },
     {
@@ -97,32 +87,48 @@
         {"label": "Mirror 1 motor", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
         {"label": "Mirror 1 blade 1", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
         {"label": "Mirror 1 blade 2", "pv": "ADD-PV-NAME-HERE", "unit": "°C", "source": "not found - see CSS Mirror1_temperature.plt"},
-        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA",
-         "source": "10-optics.py:15", "confirmed": true}
+        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA", "source": "10-optics.py:15", "confirmed": true}
       ]
     },
     {
       "title": "FE xBPM sigma",
       "pvs": [
-        {"label": "FE xBPM sigma X", "pv": "SR:C03-BI{XBPM:1}Sigma:X-I", "unit": "", "lines": [0.3],
-         "source": "HXN_CSS_Reports plot label (FE xBPM Sigma 14 days)", "confirmed": false},
-        {"label": "FE xBPM sigma Y", "pv": "SR:C03-BI{XBPM:1}Sigma:Y-I", "unit": "", "lines": [0.3],
-         "source": "guess from the sigma X name", "confirmed": false},
-        {"label": "FE xBPM total current", "pv": "SR:C03-BI{XBPM:1}Ampl:CurrTotal-I", "unit": "",
-         "source": "90-alignment.py:2451", "confirmed": true},
-        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA",
-         "source": "10-optics.py:15", "confirmed": true}
+        {"label": "FE xBPM sigma X", "pv": "SR:C03-BI{XBPM:1}Sigma:X-I", "unit": "", "lines": [0.3], "source": "HXN_CSS_Reports plot label (FE xBPM Sigma 14 days)", "confirmed": false},
+        {"label": "FE xBPM sigma Y", "pv": "SR:C03-BI{XBPM:1}Sigma:Y-I", "unit": "", "lines": [0.3], "source": "guess from the sigma X name", "confirmed": false},
+        {"label": "FE xBPM total current", "pv": "SR:C03-BI{XBPM:1}Ampl:CurrTotal-I", "unit": "", "source": "90-alignment.py:2451", "confirmed": true},
+        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA", "source": "10-optics.py:15", "confirmed": true}
+      ]
+    },
+    {
+      "title": "B- and C-hutch xBPM sigma",
+      "pvs": [
+        {"label": "xBPM1-B sigma X", "pv": "ADD-PV-NAME-HERE", "unit": "", "lines": [3.5], "source": "not found - see CSS XBPM1-B_Sigma.plt"},
+        {"label": "xBPM1-B sigma Y", "pv": "ADD-PV-NAME-HERE", "unit": "", "lines": [1.5], "source": "not found - see CSS XBPM1-B_Sigma.plt"},
+        {"label": "xBPM2-C sigma X", "pv": "ADD-PV-NAME-HERE", "unit": "", "lines": [19.0], "source": "not found - see CSS XBPM1-C_Sigma.plt"},
+        {"label": "xBPM2-C sigma Y", "pv": "ADD-PV-NAME-HERE", "unit": "", "lines": [3.0], "source": "not found - see CSS XBPM1-C_Sigma.plt"},
+        {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA", "source": "10-optics.py:15", "confirmed": true}
+      ]
+    },
+    {
+      "title": "Orbit feedback (UOFB)",
+      "pvs": [
+        {"label": "Feedback on (0 off, 1 X&Y, 2 X, 3 Y)", "pv": "ADD-PV-NAME-HERE", "unit": "", "source": "not found - UOFB Beamline Control screen"},
+        {"label": "RF or X-ray feedback (0 RF, 1 X-ray)", "pv": "ADD-PV-NAME-HERE", "unit": "", "source": "not found - UOFB Beamline Control screen"},
+        {"label": "X offset / BPM#1", "pv": "ADD-PV-NAME-HERE", "unit": "mm", "source": "not found - UOFB Beamline Control screen"},
+        {"label": "X angle / BPM#2", "pv": "ADD-PV-NAME-HERE", "unit": "mrad", "source": "not found - UOFB Beamline Control screen"},
+        {"label": "Y offset / BPM#1", "pv": "ADD-PV-NAME-HERE", "unit": "mm", "source": "not found - UOFB Beamline Control screen"},
+        {"label": "Y angle / BPM#2", "pv": "ADD-PV-NAME-HERE", "unit": "mrad", "source": "not found - UOFB Beamline Control screen"}
       ]
     },
     {
       "title": "Flight tube and sample chamber",
       "pvs": [
-        {"label": "Flight tube vacuum", "pv": "XF:03IDC-VA{ES:1-TCG:1}P-I", "unit": "Torr", "rate": true,
-         "lines": [5, 10], "source": "hxn-gui hxn_gui_v3.py:1604", "confirmed": true},
-        {"label": "Sample chamber pressure", "pv": "XF:03IDC-VA{VT:Chm-CM:1}P-I", "unit": "Torr",
-         "source": "hxn-gui hxn_gui_v3.py:80", "confirmed": true},
-        {"label": "Chamber O2 0-25 % (ioLogik ch2)", "pv": "ADD-PV-NAME-HERE", "unit": "%",
-         "source": "not found - ioLogik E1242 (10.66.18.88) AI ch2"}
+        {"label": "Flight tube vacuum", "pv": "XF:03IDC-VA{ES:1-TCG:1}P-I", "unit": "Torr", "rate": true, "lines": [5, 10], "source": "hxn-gui hxn_gui_v3.py:1604", "confirmed": true},
+        {"label": "Sample chamber pressure", "pv": "XF:03IDC-VA{VT:Chm-CM:1}P-I", "unit": "Torr", "source": "hxn-gui hxn_gui_v3.py:80", "confirmed": true},
+        {"label": "Chamber O2 0-25 % (ioLogik ch2)", "pv": "ADD-PV-NAME-HERE", "unit": "%", "source": "not found - ioLogik E1242 (10.66.18.88) AI ch2"},
+        {"label": "Chamber O2 0-1000 ppm (ioLogik ch3)", "pv": "ADD-PV-NAME-HERE", "unit": "ppm", "source": "not found - ioLogik E1242 (10.66.18.88) AI ch3"},
+        {"label": "Pressure C1", "pv": "ADD-PV-NAME-HERE", "unit": "Torr", "source": "not found - CSS O2 plot legend (B1, C1, C2 Torr)"},
+        {"label": "Pressure C2", "pv": "ADD-PV-NAME-HERE", "unit": "Torr", "source": "not found - CSS O2 plot legend (B1, C1, C2 Torr)"}
       ]
     }
   ]
