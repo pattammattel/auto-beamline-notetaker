@@ -1,0 +1,206 @@
+"""Write the notes as one self-contained HTML notebook (CSS, JavaScript and found screenshots embedded).
+
+Example:
+    html_text = render_html(notes, params, image_dirs=["/data/users/current_user/screenshots"])
+    open("notes.html", "w").write(html_text)
+"""
+import base64
+import html
+import os
+
+ASSETS = os.path.join(os.path.dirname(__file__), "assets")
+MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif"}
+
+
+def esc(text):
+    return html.escape(str(text if text is not None else ""))
+
+
+def find_image(path, image_dirs):
+    """
+    Local file for a screenshot path from the log: the path itself, else the same file name in image_dirs.
+
+    Returns:
+        str path or None
+    """
+    if not path:
+        return None
+    if os.path.isfile(path):
+        return path
+    for folder in image_dirs:
+        candidate = os.path.join(folder, os.path.basename(path))
+        if os.path.isfile(candidate):
+            return candidate
+    return None
+
+
+def image_html(path, label, params, image_dirs):
+    """<figure> with the screenshot (embedded if found) or a placeholder that shows the original path."""
+    local = find_image(path, image_dirs)
+    caption = f'<figcaption>{esc(label)}<br><span class="path">{esc(path)}</span></figcaption>'
+    if local is None:
+        return (f'<figure class="shot"><div class="missing-image">Screenshot not found on this computer'
+                f'</div>{caption}</figure>')
+    if params["embed_images"]:
+        mime = MIME.get(os.path.splitext(local)[1].lower(), "image/png")
+        with open(local, "rb") as f:
+            src = f"data:{mime};base64,{base64.b64encode(f.read()).decode()}"
+    else:
+        src = "file://" + os.path.abspath(local)
+    return f'<figure class="shot"><img src="{src}" alt="{esc(label)}" loading="lazy">{caption}</figure>'
+
+
+def number(value):
+    if value is None:
+        return '<span class="na">not read</span>'
+    if isinstance(value, float):
+        return str(int(value)) if value.is_integer() else f"{value:.4f}".rstrip("0").rstrip(".")
+    return esc(value)
+
+
+def positions_html(item, params, image_dirs):
+    """Changed motors (highlighted), all positions in a fold-out table, and the screenshot."""
+    changed = {name for name, _, _ in (item["changes"] or [])}
+    parts = [f'<div class="what">Motor positions recorded <span class="dim">after: {esc(item["trigger"])}</span>'
+             '</div>']
+    if item["changes"] is None:
+        parts.append('<div class="changes dim">First record of this session.</div>')
+    elif item["changes"]:
+        big = [c for c in item["changes"] if abs(c[2] - c[1]) >= params["small_change"]]
+        small = [c for c in item["changes"] if abs(c[2] - c[1]) < params["small_change"]]
+        if big:
+            rows = "".join(f"<li><b>{esc(n)}</b> {number(a)} → {number(b)}</li>" for n, a, b in big)
+            parts.append(f'<ul class="changes">{rows}</ul>')
+        else:
+            parts.append('<div class="changes dim">No large changes.</div>')
+        if small:
+            rows = "".join(f"<li>{esc(n)} {number(a)} → {number(b)}</li>" for n, a, b in small)
+            parts.append(f'<details><summary>{len(small)} small change{"s" if len(small) > 1 else ""} '
+                         f'(less than {params["small_change"]:g})</summary><ul class="changes small">{rows}</ul>'
+                         '</details>')
+    else:
+        parts.append('<div class="changes dim">Nothing changed since the previous record.</div>')
+    rows = []
+    for group, motors in item["groups"].items():
+        cells = "".join(f'<span class="pos{" changed" if f"{group}.{m}" in changed else ""}">'
+                        f'{esc(m)} = {number(v)}</span>' for m, v in motors.items())
+        rows.append(f"<tr><th>{esc(group)}</th><td>{cells}</td></tr>")
+    parts.append(f'<details><summary>All positions ({len(item["groups"])} devices)</summary>'
+                 f'<table class="positions">{"".join(rows)}</table></details>')
+    if item.get("screenshot"):
+        parts.append(image_html(item["screenshot"], "Screenshot after the move", params, image_dirs))
+    return "".join(parts)
+
+
+def item_html(item, params, image_dirs, item_id=""):
+    """One note item as an <li>; item_id (e.g. 's7-3') lets people attach notes to this line."""
+    t = f'<span class="t">{esc(item["time"][11:19])}</span>'
+    kind = item["type"]
+    if kind == "action":
+        body = esc(item["text"])
+    elif kind == "status":
+        body = esc(item["text"])
+        kind = f"status {item['level']}"
+    elif kind == "code":
+        body = (f'<div class="what">{esc(item["label"])}</div>'
+                f'<pre class="code"><code>{esc(item["code"])}</code></pre>')
+    elif kind == "positions":
+        body = positions_html(item, params, image_dirs)
+    elif kind == "image":
+        body = image_html(item["path"], item["label"], params, image_dirs)
+    elif kind == "error":
+        body = (f'<b>Error:</b> {esc(item["text"])}<details><summary>Error report</summary>'
+                f'<pre class="report">{esc(item["traceback"])}</pre></details>')
+    elif kind == "comment":
+        body = f'<b>Note from the Log tab:</b> {esc(item["text"])}'
+    else:
+        body = esc(item.get("text", ""))
+    return f'<li class="item {kind}" data-item="{esc(item_id)}">{t}<div class="body">{body}</div></li>'
+
+
+def summary_html(notes):
+    s = notes["summary"]
+    facts = [("Date", s["date"]), ("Time", f'{s["start"]} – {s["end"]} ({s["duration"]} h)'),
+             ("Microscope", s["microscope"]), ("Account", f'{s["user"]} on {s["host"]}')]
+    facts += [(k.replace("_", " ").capitalize(), v) for k, v in s["proposal"].items()]
+    facts.append(("GUI areas used", ", ".join(s["areas"])))
+    rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
+    counts = "".join(f'<span class="pill">{n} {esc(k if n != 1 else k[:-1])}</span>'
+                     for k, n in s["counts"].items())
+    parts = [f'<h2>Session summary</h2><table class="facts">{rows}</table><div class="pills">{counts}</div>']
+    if s["attention"]:
+        items = "".join(f'<li>{esc(a["text"])} <span class="dim">({len(a["times"])}×: '
+                        f'{esc(", ".join(a["times"]))})</span></li>' for a in s["attention"])
+        parts.append(f'<div class="attention"><h3>Needs attention</h3><ul>{items}</ul></div>')
+    if s["scan_plans"]:
+        plans = "".join(f'<pre class="code"><code>{esc(p)}</code></pre>' for p in s["scan_plans"])
+        parts.append(f"<h3>Scan plans</h3>{plans}")
+    return f'<section class="cell auto summary" data-cell="summary">{"".join(parts)}</section>'
+
+
+def section_html(n, section, params, image_dirs):
+    items = "".join(item_html(i, params, image_dirs, f"s{n}-{k}") for k, i in enumerate(section["items"], start=1))
+    span = section["start"][11:16] + ("" if section["end"][11:16] == section["start"][11:16]
+                                      else f'–{section["end"][11:16]}')
+    headline = f'<div class="headline">{esc(section["headline"])}</div>' if section["headline"] else ""
+    return (f'<section class="cell auto" data-cell="s{n}"><h2><span class="span">{esc(span)}</span> '
+            f'{esc(section["title"])}</h2>{headline}<ul class="items">{items}</ul></section>')
+
+
+def render_html(notes, params, image_dirs=()):
+    """
+    The full notebook page.
+
+    Args:
+        notes: from build_notes()
+        params: settings (embed_images, image_dirs)
+        image_dirs: extra folders to look for screenshots by file name
+
+    Returns:
+        str HTML
+    """
+    image_dirs = list(image_dirs) + list(params.get("image_dirs", []))
+    with open(os.path.join(ASSETS, "notebook.css"), encoding="utf-8") as f:
+        css = f.read()
+    with open(os.path.join(ASSETS, "notebook.js"), encoding="utf-8") as f:
+        js = f.read()
+    notebook_id = f'{notes["summary"]["date"]} {notes["summary"]["start"]} {notes["summary"]["user"]}'
+    cells = [summary_html(notes)] + [section_html(n, s, params, image_dirs)
+                                     for n, s in enumerate(notes["sections"], start=1)]
+    found = sum(c.count("<img ") for c in cells)
+    missing = sum(c.count('class="missing-image"') for c in cells)
+    print(f"[NOTES] screenshots: {found} embedded, {missing} not found on this computer")
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{esc(notes["title"])}</title>
+<style>
+{css}
+</style>
+</head>
+<body>
+<header class="toolbar">
+  <h1 contenteditable="true" spellcheck="false">{esc(notes["title"])}</h1>
+  <div class="buttons">
+    <button data-action="expand">Open all details</button>
+    <button data-action="collapse">Close all details</button>
+    <button data-action="images" title="Show all screenshots and pictures at full page width (also when printing / making a PDF)">Enlarge all images</button>
+    <button data-action="print">Print / PDF</button>
+    <button data-action="save" class="primary">Save notebook</button>
+  </div>
+</header>
+<div id="banner" class="ui" hidden></div>
+<main id="notebook" data-id="{esc(notebook_id)}">
+{chr(10).join(cells)}
+</main>
+<div class="add-end ui">Add at the end:
+  <button data-add="text">+ Note</button><button data-add="image">+ Image</button><button data-add="code">+ Code</button>
+</div>
+<script>
+{js}
+</script>
+</body>
+</html>
+"""

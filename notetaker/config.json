@@ -1,0 +1,26 @@
+{
+  "_about": "Settings for auto-beamline-notetaker (python -m notetaker). Times are minutes. Between two position records, changes larger than change_threshold are recorded; changes smaller than small_change (motor drift, readings) are folded away under 'small changes'.",
+  "title": "HXN beamline notes",
+  "gap_minutes": 5,
+  "change_threshold": 0.01,
+  "small_change": 1.0,
+  "embed_images": true,
+  "image_dirs": [],
+  "unit_replacements": {
+    " um": " µm",
+    " um)": " µm)"
+  },
+  "screenshot_buttons": [
+    "pb_screenshot_"
+  ],
+  "scan_plan_widgets": [
+    "text_scan_plan"
+  ],
+  "motion_words": [
+    "moved",
+    "zeroed",
+    "reached",
+    "FAILED",
+    "refused"
+  ]
+}
