@@ -126,7 +126,7 @@ The original `.jsonl` log is never changed. The notebook is a separate file.
 
 `python -m pvreport` reads beamline PVs from the EPICS archiver (with `arvpyf`) and writes one HTML page,
 like the HXN CSS reports: one page per group (storage ring beam, cryocooler, mono temperature and vacuum,
-beam stability X / Y, M1 mirror temperature, FE xBPM sigma, flight tube), each with stacked charts on one
+beam stability X / Y, M1 mirror temperature, FE xBPM sigma, B/C-hutch xBPM sigma, orbit feedback, flight tube), each with stacked charts on one
 time axis, a table (last, lowest, highest, average, change per day) and a box for your notes.
 **Print / PDF** in the page makes the PDF (one landscape page per group); **Save page** keeps your notes.
 
