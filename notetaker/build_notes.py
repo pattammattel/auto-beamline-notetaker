@@ -183,6 +183,9 @@ def summarize(session, events, sections):
         "start": start.strftime("%H:%M") if start else "",
         "end": end.strftime("%H:%M") if end else "",
         "duration": str(end - start)[:-3] if start and end else "",
+        "minutes": int((end - start).total_seconds() // 60) if start and end else 0,
+        "day": start.strftime("%d %b") if start else "",
+        "stamp": start.strftime("%Y%m%dT%H%M%S") if start else "",
         "user": session.get("login_user", ""), "host": session.get("host", ""),
         "microscope": session.get("microscope", ""),
         "proposal": {k: v for k, v in (session.get("proposal") or {}).items() if v},
@@ -200,6 +203,51 @@ def summarize(session, events, sections):
         "attention": list(attention.values()),
         "scan_plans": [i["code"] for i in items if i["type"] == "code"],
     }
+
+
+def combine_notes(notes_list, params, group=None):
+    """
+    One notebook from several GUI sessions (e.g. all sessions of a proposal).
+
+    Args:
+        notes_list: build_notes() results, oldest first
+        params: settings
+        group: from collect.group_of() (None for a single log)
+
+    Returns:
+        {"title", "id", "summary", "sessions": [notes, ...]}; the summary adds up the sessions
+    """
+    sums = [n["summary"] for n in notes_list]
+    multi_day = len({s["date"] for s in sums}) > 1
+    proposal = {}
+    for s in sums:  # the latest non-empty value wins (the proposal may be added later in the GUI)
+        proposal.update({k: v for k, v in s["proposal"].items() if v})
+    attention = {}
+    for s in sums:
+        for a in s["attention"]:
+            entry = attention.setdefault(a["text"], {"text": a["text"], "times": []})
+            entry["times"] += [f"{s['day']} {t}" if multi_day else t for t in a["times"]]
+    counts = {}
+    for s in sums:
+        for k, v in s["counts"].items():
+            counts[k] = counts.get(k, 0) + v
+    total = sum(s["minutes"] for s in sums)
+    first, last = sums[0], sums[-1]
+    summary = {
+        "date": first["date"] if not multi_day else f"{first['date']} – {last['date']}",
+        "start": first["start"], "end": last["end"], "duration": f"{total // 60}:{total % 60:02d}",
+        "sessions": len(sums), "multi_day": multi_day,
+        "user": last["user"], "host": last["host"],
+        "microscope": ", ".join(dict.fromkeys(s["microscope"] for s in sums if s["microscope"])),
+        "proposal": proposal,
+        "session_type": (group or {}).get("kind") == "alignment" and "alignment" or last.get("session_type", ""),
+        "areas": list(dict.fromkeys(a for s in sums for a in s["areas"])),
+        "counts": counts, "attention": list(attention.values()),
+        "scan_plans": [p for s in sums for p in s["scan_plans"]],
+    }
+    title = notes_title(summary, params)
+    notebook_id = (group or {}).get("key") or f"session_{first['stamp']}"
+    return {"title": title, "id": notebook_id, "summary": summary, "sessions": notes_list}
 
 
 def notes_title(summary, params):

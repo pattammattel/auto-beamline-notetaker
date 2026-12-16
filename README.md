@@ -46,10 +46,32 @@ from notetaker import make_notes
 make_notes("hxn_gui_20261215_103056.jsonl", image_dirs=["/data/users/current_user/screenshots"])
 ```
 
+## From the HXN GUI
+
+When the GUI starts it asks: **alignment / beamline time** or **user experiment** (proposal number, taken from
+the bluesky session if known, or "I'll add it later"). From then on the GUI keeps the notes up to date by itself:
+
+- One notebook per **proposal**, covering all GUI sessions and days of the beamtime, so it continues after the
+  GUI is closed and opened again: `/data/users/current_user/notes/notes_proposal_312345.html`.
+  Alignment time: `notes_alignment_<date>.html`; no proposal yet: `notes_session_<date>.html`.
+- Refreshed every 2 minutes, but only when something new was logged; after 2 hours without anything new it
+  stops until the next action. Also refreshed when the GUI closes or restarts.
+- Log tab: **Make Beamline Notes** (make now and open in Firefox) and **Live notes (4 s)** (check every 4 s).
+- The live notebook links the screenshots on the beamline disk instead of copying them in, so it stays small.
+
+The GUI runs this repo in its own pixi environment (settings in hxn-gui `src/hxn-gui/notetaker.json`):
+
+```bash
+python -m notetaker <current log> --collect <log root> --out-dir <notes folder> --link-images
+```
+
 ## What the notes contain
 
-- **Session summary**: date, time, microscope, account, proposal details, GUI areas used, counts (motor
-  moves, position records, screenshots, scan plans, errors), a red **Needs attention** box listing each
+- **Title**: the proposal (number and title) for user experiments, or "Alignment / beamline time" when the
+  "Alignment / beamline time" box was ticked in the GUI's User Setup tab.
+
+- **Session summary**: proposal number and title, PI, cycle, experimenters, sample, date, time, microscope,
+  account, GUI areas used, counts (motor moves, position records, screenshots, scan plans, XRF plots, errors), a red **Needs attention** box listing each
   error once with the times it happened, and the scan plans.
 - **Sections**, one per stretch of work in one GUI area (e.g. "10:57–10:58 Alignment › MLL"). A new section
   starts when you work in another area or after a pause of more than 5 minutes. Tab switching is left out.
@@ -58,6 +80,8 @@ make_notes("hxn_gui_20261215_103056.jsonl", image_dirs=["/data/users/current_use
   as code.
 - **Motor position records**: what changed since the previous record (large changes listed, small drifts
   folded away), all positions in a fold-out table, and the screenshot taken after the move.
+- **XRF plots** (Plot, Erf fit, Line center): scan, element, result (edge position and FWHM, line center) and
+  the saved figure.
 - **Screenshots** are embedded in the page, so the notebook file can be copied or e-mailed and still shows
   them. Click a picture to see it full size.
 
@@ -79,6 +103,12 @@ share them, use **Save notebook**: it downloads a new HTML file that contains ev
 again later.
 
 The original `.jsonl` log is never changed. The notebook is a separate file.
+
+## Seeing the newest notes
+
+- **Update now** loads the newest notes the GUI wrote (your scroll position and open fold-outs are kept).
+- **Live** checks every 4 seconds and loads the notes when they changed; it waits while you are typing.
+  Tick **Live notes (4 s)** in the GUI's Log tab so the GUI writes them that often.
 
 ## Printing / PDF
 

@@ -23,5 +23,6 @@
     "reached",
     "FAILED",
     "refused"
-  ]
+  ],
+  "collect_days": 30
 }

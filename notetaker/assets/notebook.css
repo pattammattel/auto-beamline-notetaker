@@ -13,7 +13,9 @@ button { font: inherit; font-size: 13px; padding: 4px 10px; border: 1px solid #b
   background: #fff; color: var(--ink); cursor: pointer; }
 button:hover { background: #eef3f8; }
 button.primary { background: #2e7d32; border-color: #2e7d32; color: white; }
-.toolbar .buttons { display: flex; gap: 6px; }
+.toolbar .buttons { display: flex; gap: 6px; align-items: center; }
+.toolbar .made { font-size: 12px; color: #c9d6e3; margin-right: 4px; white-space: nowrap; }
+button.live-on { background: #f9a825; border-color: #f9a825; color: #1f2933; font-weight: 600; }
 #banner { margin: 12px auto 0; max-width: 1000px; padding: 8px 14px; border-radius: 6px;
   background: #e3f2fd; border: 1px solid #90caf9; }
 main { max-width: 1000px; margin: 0 auto; padding: 16px 16px 8px; }
@@ -24,6 +26,9 @@ main { max-width: 1000px; margin: 0 auto; padding: 16px 16px 8px; }
 .cell h2 .span { color: var(--accent); font-variant-numeric: tabular-nums; margin-right: 6px; }
 .cell h3 { margin: 14px 0 6px; font-size: 15px; }
 .headline { color: var(--dim); font-size: 13px; margin-bottom: 8px; }
+.cell.gui-session { background: #e8eef5; border-color: #c9d6e3; padding: 8px 18px; }
+.cell.gui-session h2 { font-size: 16px; }
+.cell.gui-session .headline { margin: 0; }
 .cell.hidden-cell > :not(h2):not(.ctl) { display: none; }
 .cell.hidden-cell { opacity: .55; }
 

@@ -36,8 +36,17 @@ Header:
 ```json
 {"kind": "session", "start": "2026-12-15T10:30:56", "end": "2026-12-15T12:59:48", "login_user": "xf03id",
  "host": "xf03idc-ws8...", "n_events": 70,
- "proposal": {"proposal_num": "", "pi": "", "experimenters": "", "sample_or_title": ""}, "microscope": "MLL"}
+ "proposal": {"proposal_num": "312345", "title": "...", "pi": "Doe", "cycle": "2026-3",
+              "experimenters": "Jane Doe, John Smith", "sample_or_title": "..."},
+ "session_type": "user", "microscope": "MLL"}
 ```
+
+- `proposal` comes from the GUI's User Setup fields, else the proposal loaded with "load from proposal", else
+  the bsui session metadata (`RE.md`: PI, experimenters, sample, data_session `pass-312345`, cycle)
+  (hxn-gui `notes_details.proposal_context`). The sample file predates this and has empty proposal fields.
+- `session_type` is `"alignment"` when the User Setup tick box "Alignment / beamline time" is on, else `"user"`.
+- Notes title: the proposal (`Proposal 312345 · <title>`) for user sessions, `Alignment / beamline time` when
+  `session_type` is alignment, otherwise the default title.
 
 Every event has `time` (ISO, seconds), `kind`, `message`; most have `where` (GUI location, outermost tab
 first, e.g. `"Alignment > MLL"`). Kinds seen:
@@ -54,6 +63,9 @@ first, e.g. `"Alignment > MLL"`). Kinds seen:
 | `error` | error dialog or uncaught exception | `traceback` (full error report) |
 | `scan` | scan started from the GUI | `plan`, `params` |
 | `comment` | user note typed in the Log tab | `comment` |
+| `plot` | XRF plot / erf fit / line center from the Plotting group | `plot` (`map`, `erf_fit`, `line_center`), `scan_ids`, `element`, `monitor`, `result` (e.g. `edge`, `fwhm_nm`, `center`), `figures` (PNG paths in `<log dir>/<date>/plots/`) |
+| `proposal` | "load from proposal" used | `proposal` (title, cycle, PI last name, users) |
+| `notes` | notes made with the GUI button | `path` |
 | `warning` / `uncaught` | Python warnings / uncaught exceptions | file, line, traceback |
 
 Notes on the data:
@@ -87,6 +99,39 @@ Notes on the data:
 - Phone photos are shrunk to 1600 px and stored as JPEG in the page.
 - Printing: "Enlarge all images" (body class `big-images`) makes pictures full width; in print each one is
   at most 21 cm tall and kept on one page with its time.
+
+## How the GUI starts the notetaker
+
+hxn-gui (`notes_launcher.py`, settings in `notetaker.json`) runs this repo as a separate program in its own
+pixi environment, so the environments never mix and the GUI never waits:
+
+    pixi run --manifest-path <repo>/pixi.toml python -m notetaker <current log> --collect <log root>
+        --out-dir <notes folder> --days 30 --link-images --image-dir ...
+
+- Log tab button "Make Beamline Notes": saves the log, runs this in a background thread, opens the notes in
+  Firefox. The same runs every 2 minutes in the background when something new was logged.
+- GUI close / restart: started detached, so it finishes after the GUI has gone.
+- Repo at the beamline: `/nsls2/data2/hxn/legacy/users/data_collection/auto-beamline-notetaker`.
+- Notes go to `/data/users/current_user/notes/notes_<group>.html` (fallback `~/beamline_notes`); the GUI reads
+  the path from the line `[NOTES] notebook -> <path>`.
+- Without pixi, the GUI's Python runs it from the repo folder (standard library only).
+Keep the command line (`python -m notetaker <log> -o <out> --image-dir <dir>`) stable: the GUI depends on it.
+
+## Notebooks across GUI sessions (collect.py)
+
+- At GUI start the user chooses alignment / beamline time or user experiment (+ proposal number, or later);
+  hxn-gui `session_start.py`. This sets `session_type` and the proposal in every log header.
+- One notebook per group, read from each log header: `proposal_<number>` (all sessions and days, looking back
+  `collect_days`), `alignment_<date>`, `session_<date>` (no proposal). If the proposal is added later, that
+  session moves to the proposal notebook at the next refresh.
+- Ids are stable when sessions are added: `<session start>-s<n>` / `<session start>-s<n>-<k>`
+  (e.g. `20261215T140000-s2-1`), so additions people made stay at their line. Notebook id = group key.
+- Each refresh writes `<notebook>.html` and `<notebook>.html.stamp.js` (`window.notesStamp = "<made>"`). The
+  page's **Live** mode loads the stamp with a `<script>` tag every 4 s (fetch does not work for pages opened
+  from disk) and reloads once per new stamp, keeping scroll, open fold-outs, image size and Live; it does not
+  reload while someone is typing.
+- The GUI refreshes every `refresh_minutes` (2) or `live_seconds` (4, Log tab tick box), only when the log
+  has new entries, and stops after `idle_hours` (2) without new entries until the next action.
 
 ## Ideas for later
 

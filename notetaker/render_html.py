@@ -5,6 +5,7 @@ Example:
     open("notes.html", "w").write(html_text)
 """
 import base64
+import datetime
 import html
 import os
 
@@ -128,7 +129,9 @@ def summary_html(notes):
              ("Proposal", p.get("proposal_num", "")), ("Proposal title", p.get("title", "")),
              ("PI", p.get("pi", "")), ("Cycle", p.get("cycle", "")), ("Experimenters", p.get("experimenters", "")),
              ("Sample", p.get("sample_or_title", "") if p.get("sample_or_title") != p.get("title") else ""),
-             ("Date", s["date"]), ("Time", f'{s["start"]} – {s["end"]} ({s["duration"]} h)'),
+             ("Date", s["date"]),
+             ("Time", f'{s["start"]} – {s["end"]} ({s["duration"]} h)' if s.get("sessions", 1) == 1
+              else f'{s["sessions"]} GUI sessions, {s["duration"]} h in total'),
              ("Microscope", s["microscope"]), ("Account", f'{s["user"]} on {s["host"]}')]
     facts.append(("GUI areas used", ", ".join(s["areas"])))
     rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
@@ -145,23 +148,36 @@ def summary_html(notes):
     return f'<section class="cell auto summary" data-cell="summary">{"".join(parts)}</section>'
 
 
-def section_html(n, section, params, image_dirs):
-    items = "".join(item_html(i, params, image_dirs, f"s{n}-{k}") for k, i in enumerate(section["items"], start=1))
+def section_html(n, section, params, image_dirs, prefix=""):
+    """One section; prefix (the GUI session start, e.g. '20261215T103056-') keeps ids stable when the notebook
+    is rebuilt with later sessions added."""
+    items = "".join(item_html(i, params, image_dirs, f"{prefix}s{n}-{k}")
+                    for k, i in enumerate(section["items"], start=1))
     span = section["start"][11:16] + ("" if section["end"][11:16] == section["start"][11:16]
                                       else f'–{section["end"][11:16]}')
     headline = f'<div class="headline">{esc(section["headline"])}</div>' if section["headline"] else ""
-    return (f'<section class="cell auto" data-cell="s{n}"><h2><span class="span">{esc(span)}</span> '
+    return (f'<section class="cell auto" data-cell="{prefix}s{n}"><h2><span class="span">{esc(span)}</span> '
             f'{esc(section["title"])}</h2>{headline}<ul class="items">{items}</ul></section>')
 
 
-def render_html(notes, params, image_dirs=()):
+def session_header_html(notes, prefix):
+    """Divider for one GUI session in a notebook of several sessions."""
+    s = notes["summary"]
+    facts = " · ".join(x for x in (f'{s["duration"]} h', s["microscope"], f'{s["user"]} on {s["host"]}') if x.strip())
+    return (f'<section class="cell auto gui-session" data-cell="{prefix}session"><h2>GUI session '
+            f'<span class="span">{esc(s["day"])} {esc(s["start"])}–{esc(s["end"])}</span></h2>'
+            f'<div class="headline">{esc(facts)}</div></section>')
+
+
+def render_html(notes, params, image_dirs=(), made=None):
     """
     The full notebook page.
 
     Args:
-        notes: from build_notes()
+        notes: from combine_notes() (several sessions) or build_notes() (one log)
         params: settings (embed_images, image_dirs)
         image_dirs: extra folders to look for screenshots by file name
+        made: time stamp of this version (default now); "Live" reloads when the stamp file shows a newer one
 
     Returns:
         str HTML
@@ -171,9 +187,17 @@ def render_html(notes, params, image_dirs=()):
         css = f.read()
     with open(os.path.join(ASSETS, "notebook.js"), encoding="utf-8") as f:
         js = f.read()
-    notebook_id = f'{notes["summary"]["date"]} {notes["summary"]["start"]} {notes["summary"]["user"]}'
-    cells = [summary_html(notes)] + [section_html(n, s, params, image_dirs)
-                                     for n, s in enumerate(notes["sections"], start=1)]
+    if "sessions" not in notes:  # one log from build_notes()
+        from .build_notes import combine_notes
+        notes = combine_notes([notes], params)
+    cells = [summary_html(notes)]
+    for session in notes["sessions"]:
+        prefix = f'{session["summary"]["stamp"]}-'
+        if len(notes["sessions"]) > 1:
+            cells.append(session_header_html(session, prefix))
+        cells += [section_html(n, s, params, image_dirs, prefix) for n, s in enumerate(session["sections"], start=1)]
+    notebook_id = notes["id"]
+    made = made or datetime.datetime.now().strftime("%Y%m%dT%H%M%S")
     found = sum(c.count('<figure class="shot"><img ') for c in cells)
     missing = sum(c.count('class="missing-image"') for c in cells)
     print(f"[NOTES] screenshots: {found} embedded, {missing} not found on this computer")
@@ -191,6 +215,9 @@ def render_html(notes, params, image_dirs=()):
 <header class="toolbar">
   <h1 contenteditable="true" spellcheck="false">{esc(notes["title"])}</h1>
   <div class="buttons">
+    <span class="made" title="When these notes were made from the activity log">notes made {made[9:11]}:{made[11:13]}:{made[13:15]}</span>
+    <button data-action="reload" title="Load the newest notes written by the GUI">Update now</button>
+    <button data-action="live" title="Check every 4 seconds and load the notes when they changed (the GUI's 'Live notes' tick box makes it write them within seconds)">Live: off</button>
     <button data-action="expand">Open all details</button>
     <button data-action="collapse">Close all details</button>
     <button data-action="images" title="Show all screenshots and pictures at full page width (also when printing / making a PDF)">Enlarge all images</button>
@@ -199,7 +226,7 @@ def render_html(notes, params, image_dirs=()):
   </div>
 </header>
 <div id="banner" class="ui" hidden></div>
-<main id="notebook" data-id="{esc(notebook_id)}">
+<main id="notebook" data-id="{esc(notebook_id)}" data-made="{esc(made)}">
 {chr(10).join(cells)}
 </main>
 <div class="add-end ui">Add at the end:

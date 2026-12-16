@@ -274,7 +274,7 @@
   // ---------- 5. keep edits: this browser, and "Save notebook" ----------
   function cleanCopy(node) {
     const copy = node.cloneNode(true);
-    copy.querySelectorAll(".ctl").forEach((c) => c.remove());
+    copy.querySelectorAll(".ctl, #notes-stamp").forEach((c) => c.remove());
     copy.querySelectorAll("[data-wired]").forEach((c) => c.removeAttribute("data-wired"));
     copy.querySelectorAll("[contenteditable]").forEach((c) => {
       if (!c.matches(".text, .caption, .toolbar h1")) c.removeAttribute("contenteditable");
@@ -293,9 +293,14 @@
   }
 
   let saveTimer = null;
-  function saveLocal() {
+  function saveLocal(now) {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
+    saveTimer = setTimeout(writeLocal, now === true ? 0 : 400);
+  }
+
+  function writeLocal() {
+    saveTimer = null;
+    {
       const state = { added: [], edits: {}, hidden: [], title: title.textContent };
       main.querySelectorAll(".cell.user, li.item.user").forEach((block) => {
         state.added.push({ id: block.dataset.cell, after: anchorOf(block), html: cleanCopy(block).outerHTML });
@@ -309,7 +314,68 @@
       } catch (err) {
         showBanner("Too much to keep in this browser (large pictures?). Use <b>Save notebook</b> to keep your edits.");
       }
-    }, 400);
+    }
+  }
+
+  // ---------- 5b. newest notes: "Update now" and "Live" (reload what the GUI wrote) ----------
+  const viewKey = "beamline-notebook-view:" + main.dataset.id;
+  const LIVE_MS = 4000;
+  let liveTimer = null;
+
+  function busyEditing() {
+    const a = document.activeElement;
+    return (a && (a.isContentEditable || a.matches("textarea, input"))) || main.querySelector("li.editing");
+  }
+
+  function reloadNewest() {
+    if (saveTimer) { clearTimeout(saveTimer); writeLocal(); } // keep the latest edits
+    const open = [...main.querySelectorAll("details")].map((d, i) => (d.open ? i : -1)).filter((i) => i >= 0);
+    sessionStorage.setItem(viewKey, JSON.stringify({ y: window.scrollY, open, live: !!liveTimer,
+      big: document.body.classList.contains("big-images") }));
+    location.reload();
+  }
+
+  // the notetaker writes <this file>.stamp.js with the time of the newest notes; a <script> tag can read a
+  // file next to the page (fetch cannot, for pages opened from disk)
+  function checkStamp() {
+    const old = document.getElementById("notes-stamp");
+    if (old) old.remove();
+    const tag = document.createElement("script");
+    tag.id = "notes-stamp";
+    tag.src = decodeURIComponent(location.pathname.split("/").pop()) + ".stamp.js?t=" + Date.now();
+    tag.onload = () => {
+      const stamp = window.notesStamp;
+      // reload once per new stamp (never loop if the page and the stamp file disagree)
+      if (stamp && stamp !== main.dataset.made && stamp !== sessionStorage.getItem(viewKey + ":tried") &&
+          !busyEditing()) {
+        sessionStorage.setItem(viewKey + ":tried", stamp);
+        reloadNewest();
+      }
+    };
+    document.head.appendChild(tag);
+  }
+
+  function setLive(on) {
+    clearInterval(liveTimer);
+    liveTimer = on ? setInterval(checkStamp, LIVE_MS) : null;
+    const b = document.querySelector('button[data-action="live"]');
+    if (b) { b.textContent = on ? "Live: on (4 s)" : "Live: off"; b.classList.toggle("live-on", on); }
+  }
+
+  function restoreView() {
+    let view;
+    try { view = JSON.parse(sessionStorage.getItem(viewKey) || "null"); } catch (err) { view = null; }
+    sessionStorage.removeItem(viewKey);
+    if (!view) return;
+    const details = main.querySelectorAll("details");
+    view.open.forEach((i) => { if (details[i]) details[i].open = true; });
+    if (view.big) {
+      document.body.classList.add("big-images");
+      const b = document.querySelector('button[data-action="images"]');
+      if (b) b.textContent = "Shrink images";
+    }
+    window.scrollTo(0, view.y);
+    if (view.live) setLive(true);
   }
 
   function find(anchor) {
@@ -365,6 +431,8 @@
     const b = page.querySelector("#banner");
     b.hidden = true;
     b.innerHTML = "";
+    const live = page.querySelector('button[data-action="live"]');
+    if (live) { live.textContent = "Live: off"; live.classList.remove("live-on"); }
     const blob = new Blob(["<!DOCTYPE html>\n" + page.outerHTML], { type: "text/html" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
@@ -378,6 +446,8 @@
     const t = e.target;
     if (t.dataset.add) insertCell(t.dataset.add, null);
     if (t.dataset.action === "save") saveFile();
+    if (t.dataset.action === "reload") reloadNewest();  // always: shows the newest notes the GUI wrote
+    if (t.dataset.action === "live") setLive(!liveTimer);
     if (t.dataset.action === "print") window.print();
     if (t.dataset.action === "expand") document.querySelectorAll("main details").forEach((d) => { d.open = true; });
     if (t.dataset.action === "collapse") document.querySelectorAll("main details").forEach((d) => { d.open = false; });
@@ -400,4 +470,5 @@
 
   restoreLocal();
   main.querySelectorAll(":scope > .cell").forEach(decorateCell);
+  restoreView();
 })();
