@@ -44,8 +44,8 @@ Header:
 - `proposal` comes from the GUI's User Setup fields, else the proposal loaded with "load from proposal", else
   the bsui session metadata (`RE.md`: PI, experimenters, sample, data_session `pass-312345`, cycle)
   (hxn-gui `notes_details.proposal_context`). The sample file predates this and has empty proposal fields.
-- `session_type` is `"alignment"` when the User Setup tick box "Alignment / beamline time" is on, else `"user"`.
-- Notes title: the proposal (`Proposal 312345 · <title>`) for user sessions, `Alignment / beamline time` when
+- `session_type` is `"alignment"` when the User Setup tick box "Alignment / maintenance / beamline time" is on, else `"user"`.
+- Notes title: the proposal (`Proposal 312345 · <title>`) for user sessions, `Alignment / maintenance / beamline time` when
   `session_type` is alignment, otherwise the default title.
 
 Every event has `time` (ISO, seconds), `kind`, `message`; most have `where` (GUI location, outermost tab

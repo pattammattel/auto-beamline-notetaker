@@ -173,11 +173,13 @@ def summarize(session, events, sections):
         start, end = parse_time(events[0].get("time")), parse_time(events[-1].get("time"))
     items = [i for s in sections for i in s["items"]]
     attention = {}
-    for i in items:
-        if i["type"] != "error" and not (i["type"] == "status" and i["level"] == "warn"):
-            continue
-        entry = attention.setdefault(i["text"], {"text": i["text"], "times": []})
-        entry["times"].append(i["time"][11:16])
+    for n, section in enumerate(sections, start=1):  # same numbering as the page (render_html)
+        for k, i in enumerate(section["items"], start=1):
+            if i["type"] != "error" and not (i["type"] == "status" and i["level"] == "warn"):
+                continue
+            entry = attention.setdefault(i["text"], {"text": i["text"], "times": [], "where": []})
+            entry["times"].append(i["time"][11:19])
+            entry["where"].append(f"s{n}-{k}")
     return {
         "date": start.strftime("%A %d %B %Y") if start else "",
         "start": start.strftime("%H:%M") if start else "",
@@ -190,6 +192,7 @@ def summarize(session, events, sections):
         "microscope": session.get("microscope", ""),
         "proposal": {k: v for k, v in (session.get("proposal") or {}).items() if v},
         "session_type": session.get("session_type", ""),
+        "operator": session.get("operator", ""),
         "areas": list(dict.fromkeys(s["area"] for s in sections if s["area"] not in ("General", "Session"))),
         "counts": {
             "motor moves": sum(1 for i in items if i["type"] == "status" and "moved" in i["text"]),
@@ -225,8 +228,9 @@ def combine_notes(notes_list, params, group=None):
     attention = {}
     for s in sums:
         for a in s["attention"]:
-            entry = attention.setdefault(a["text"], {"text": a["text"], "times": []})
+            entry = attention.setdefault(a["text"], {"text": a["text"], "times": [], "where": []})
             entry["times"] += [f"{s['day']} {t}" if multi_day else t for t in a["times"]]
+            entry["where"] += [f"{s['stamp']}-{w}" for w in a.get("where", [])]
     counts = {}
     for s in sums:
         for k, v in s["counts"].items():
@@ -241,6 +245,7 @@ def combine_notes(notes_list, params, group=None):
         "microscope": ", ".join(dict.fromkeys(s["microscope"] for s in sums if s["microscope"])),
         "proposal": proposal,
         "session_type": (group or {}).get("kind") == "alignment" and "alignment" or last.get("session_type", ""),
+        "operator": ", ".join(dict.fromkeys(s["operator"] for s in sums if s.get("operator"))),
         "areas": list(dict.fromkeys(a for s in sums for a in s["areas"])),
         "counts": counts, "attention": list(attention.values()),
         "scan_plans": [p for s in sums for p in s["scan_plans"]],
@@ -252,7 +257,7 @@ def combine_notes(notes_list, params, group=None):
 
 def notes_title(summary, params):
     """
-    Title of the notes: the proposal for user experiments, 'Alignment / beamline time' when the session was
+    Title of the notes: the proposal for user experiments, 'Alignment / maintenance / beamline time' when the session was
     marked as such in the GUI, else the default title; with the date.
 
     Example:

@@ -39,6 +39,10 @@ main { max-width: 1000px; margin: 0 auto; padding: 16px 16px 8px; }
 .attention { margin-top: 12px; padding: 8px 14px; border-left: 4px solid var(--bad); background: #fdecea; border-radius: 4px; }
 .attention h3 { margin: 0 0 4px; color: var(--bad); }
 .attention ul { margin: 0; padding-left: 18px; }
+.attention .when { font-variant-numeric: tabular-nums; font-weight: 600; margin-right: 6px; }
+.attention .when a { color: var(--bad); }
+li.item:target { background: #fdecea; outline: 2px solid #f4a29a; border-radius: 4px; }
+li.item { scroll-margin-top: 70px; }
 
 ul.items { list-style: none; margin: 0; padding: 0; }
 .item { display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid #eef1f4; }

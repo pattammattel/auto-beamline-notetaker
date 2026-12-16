@@ -67,8 +67,8 @@ python -m notetaker <current log> --collect <log root> --out-dir <notes folder> 
 
 ## What the notes contain
 
-- **Title**: the proposal (number and title) for user experiments, or "Alignment / beamline time" when the
-  "Alignment / beamline time" box was ticked in the GUI's User Setup tab.
+- **Title**: the proposal (number and title) for user experiments, or "Alignment / maintenance / beamline time" when the
+  "Alignment / maintenance / beamline time" box was ticked in the GUI's User Setup tab.
 
 - **Session summary**: proposal number and title, PI, cycle, experimenters, sample, date, time, microscope,
   account, GUI areas used, counts (motor moves, position records, screenshots, scan plans, XRF plots, errors), a red **Needs attention** box listing each

@@ -119,13 +119,14 @@ def item_html(item, params, image_dirs, item_id=""):
         body = f'<b>Note from the Log tab:</b> {esc(item["text"])}'
     else:
         body = esc(item.get("text", ""))
-    return f'<li class="item {kind}" data-item="{esc(item_id)}">{t}<div class="body">{body}</div></li>'
+    return f'<li class="item {kind}" id="{esc(item_id)}" data-item="{esc(item_id)}">{t}<div class="body">{body}</div></li>'
 
 
 def summary_html(notes):
     s = notes["summary"]
     p = s["proposal"]
-    facts = [("Session", "Alignment / beamline time" if s.get("session_type") == "alignment" else ""),
+    facts = [("Session", "Alignment / maintenance / beamline time" if s.get("session_type") == "alignment" else ""),
+             ("Staff", s.get("operator", "") if s.get("session_type") == "alignment" else ""),
              ("Proposal", p.get("proposal_num", "")), ("Proposal title", p.get("title", "")),
              ("PI", p.get("pi", "")), ("Cycle", p.get("cycle", "")), ("Experimenters", p.get("experimenters", "")),
              ("Sample", p.get("sample_or_title", "") if p.get("sample_or_title") != p.get("title") else ""),
@@ -136,11 +137,17 @@ def summary_html(notes):
     facts.append(("GUI areas used", ", ".join(s["areas"])))
     rows = "".join(f"<tr><th>{esc(k)}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
     counts = "".join(f'<span class="pill">{n} {esc(k if n != 1 else k[:-1])}</span>'
-                     for k, n in s["counts"].items())
+                     for k, n in s["counts"].items() if n)
     parts = [f'<h2>Session summary</h2><table class="facts">{rows}</table><div class="pills">{counts}</div>']
     if s["attention"]:
-        items = "".join(f'<li>{esc(a["text"])} <span class="dim">({len(a["times"])}×: '
-                        f'{esc(", ".join(a["times"]))})</span></li>' for a in s["attention"])
+        def when(a):  # each time links to its line in the notes
+            links = [f'<a href="#{esc(w)}">{esc(t)}</a>' if w else esc(t)
+                     for t, w in zip(a["times"], a.get("where", []) + [""] * len(a["times"]))]
+            return ", ".join(links)
+        def count(a):
+            return f' <span class="dim">({len(a["times"])}×)</span>' if len(a["times"]) > 1 else ""
+        items = "".join(f'<li><span class="when">{when(a)}</span> {esc(a["text"])}{count(a)}</li>'
+                        for a in s["attention"])
         parts.append(f'<div class="attention"><h3>Needs attention</h3><ul>{items}</ul></div>')
     if s["scan_plans"]:
         plans = "".join(f'<pre class="code"><code>{esc(p)}</code></pre>' for p in s["scan_plans"])

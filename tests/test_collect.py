@@ -80,7 +80,7 @@ class CollectTests(unittest.TestCase):
     def test_alignment_and_no_proposal_get_their_own_day_notebooks(self):
         align = make_notes(self.align, collect_root=self.root, out_dir=self.out)
         self.assertEqual(os.path.basename(align), "notes_alignment_2026-12-16.html")
-        self.assertIn("<title>Alignment / beamline time — Wednesday 16 December 2026</title>", self.html(align))
+        self.assertIn("<title>Alignment / maintenance / beamline time — Wednesday 16 December 2026</title>", self.html(align))
         none = make_notes(self.none, collect_root=self.root, out_dir=self.out)
         self.assertEqual(os.path.basename(none), "notes_session_2026-12-16.html")
 

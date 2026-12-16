@@ -56,7 +56,11 @@ class NotesTests(unittest.TestCase):
     def test_failures_listed_once_with_short_numbers(self):
         attention = self.notes["summary"]["attention"]
         self.assertEqual(len(attention), 1)
-        self.assertEqual(attention[0]["times"], ["10:45", "10:45", "10:57"])
+        self.assertEqual(attention[0]["times"], ["10:45:03", "10:45:11", "10:57:08"])
+        page = render_html(self.notes, self.params)
+        for where in attention[0]["where"]:  # each time links to its error line
+            self.assertIn(f'href="#{self.notes["summary"]["stamp"]}-{where}"', page)
+            self.assertIn(f'id="{self.notes["summary"]["stamp"]}-{where}"', page)
         self.assertIn("373.699]", attention[0]["text"])
         self.assertFalse(any("FAILED" in i["text"] for i in self.items("status")))  # the error line says it
         self.assertEqual(len(self.items("error")), 3)
@@ -96,8 +100,10 @@ class NotesTests(unittest.TestCase):
         click = {"time": "2026-12-15T10:00:05", "kind": "click", "message": "clicked Go", "where": "Alignment"}
         self.assertEqual(self.notes_for(header, [click])["title"],
                          "Proposal 312345 · Battery cathode imaging — Tuesday 15 December 2026")
+        aligned = self.notes_for({**header, "session_type": "alignment", "operator": "HXN staff"}, [click])
+        self.assertIn("<tr><th>Staff</th><td>HXN staff</td></tr>", render_html(aligned, self.params))
         self.assertEqual(self.notes_for({**header, "session_type": "alignment"}, [click])["title"],
-                         "Alignment / beamline time — Tuesday 15 December 2026")
+                         "Alignment / maintenance / beamline time — Tuesday 15 December 2026")
         self.assertEqual(self.notes["title"], "HXN beamline notes — Tuesday 15 December 2026")  # sample: none
 
     def test_xrf_plot_line_with_result_and_figure(self):
