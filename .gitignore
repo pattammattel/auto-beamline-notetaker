@@ -7,3 +7,4 @@ notes_*.pdf
 *.stamp.js
 pv_report_*.html
 pv_report_*.pdf
+!examples/pv_report_demo.html

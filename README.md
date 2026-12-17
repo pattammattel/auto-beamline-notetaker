@@ -134,7 +134,7 @@ time axis, a table (last, lowest, highest, average, change per day) and a box fo
 pixi run report --since 2026-12-01 --until 2026-12-15                      # beamline computer (archiver)
 pixi run report --since 2026-12-01 --until 2026-12-15 --save-csv dec.csv   # ... and keep the numbers
 pixi run report --since 2026-12-01 --until 2026-12-15 --from-csv dec.csv   # any computer, no archiver
-pixi run report-demo                                                       # made-up data, to try the page
+pixi run report-demo                                                       # made-up data -> examples/pv_report_demo.html
 ```
 
 Without `--since` / `--until` it shows the last 14 days. Move the mouse over a chart to read the values at
@@ -156,7 +156,8 @@ The **PV settings** tab in the report page lets you choose which PVs are in the 
   `pixi run report --config cryocooler_only.json --since 2026-12-01 --until 2026-12-15`. The report is then
   called `pv_report_cryocooler_only_20261201_20261215.html`.
 
-To start without the archiver, open the demo page (`pixi run report-demo`) and use its PV settings tab.
+To start without the archiver, open `examples/pv_report_demo.html` (made-up data, kept in the repo) and use its
+PV settings tab. `pixi run report-demo` makes it again.
 
 The standard PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
 (`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a plot
@@ -175,6 +176,7 @@ PVs that gave no data.
 | `notetaker/assets/notebook.css`, `notebook.js` | look of the page, and the editing in the browser |
 | `notetaker/config.json` | settings: pause that starts a new section, size of "small" changes, units, ... |
 | `examples/sample_session.jsonl` | a real 2.5 h session (15 Dec 2026, MLL) |
+| `examples/pv_report_demo.html` | PV report with made-up data (Dec 1-14, 2026), to try the page and the PV settings tab |
 | `docs/context.md` | where the logs come from (HXN GUI), their format, and the design decisions |
 | `pvreport/get_data.py` | PV data from the archiver, a CSV file, or demo data |
 | `pvreport/render_report.py` | writes the PV report page (charts, tables, notes) |
