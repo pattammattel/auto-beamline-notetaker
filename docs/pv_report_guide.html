@@ -259,9 +259,16 @@ pixi run report-app</div>
   <p class="q">Red bar "report-app is not running"</p>
   <p>The Terminal with <code>pixi run report-app</code> was closed or stopped. Start it again; your settings are
     still there.</p>
-  <p class="q">The page does not open, or the address 127.0.0.1:8765 shows nothing</p>
-  <p>Look at the Terminal: it shows the address in use, e.g. <code>app running at http://127.0.0.1:8766/</code>
-    (another number if 8765 was taken). Type that address in the browser.</p>
+  <p class="q">The page does not open by itself, or the address shows another program</p>
+  <p>Look at the Terminal. Between the <code>=====</code> lines it shows the address to use, e.g.
+    <code>http://127.0.0.1:8766/</code>. If 8765 is used by another program, the app takes another number. You can
+    also choose one: <code>pixi run report-app --port 9123</code>.</p>
+  <p>On a server without a screen (you logged in with <b>ssh</b>), the browser cannot open there. Either open a
+    browser on that computer's desktop (e.g. NoMachine) and type the address, or connect from your own computer.
+    The Terminal prints the exact line, for example:</p>
+  <div class="cmd">ssh -N -L 8766:127.0.0.1:8766 yourname@xf03id-ws8</div>
+  <p class="cap">Run this on your own computer and keep it running, then open <code>http://127.0.0.1:8766/</code> in your
+    own browser. The page then works as if it ran on your computer.</p>
   <p class="q">One PV says "no data" or "could not read"</p>
   <p>The PV name is probably wrong (check it in CSS), or that PV is not archived. Fix the name in tab 1 and make the
     report again.</p>

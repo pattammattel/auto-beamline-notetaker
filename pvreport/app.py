@@ -169,7 +169,7 @@ def serve(port=8765, config_path=None, open_browser=True):
     Start the app and (by default) open it in the browser.
 
     Args:
-        port: first port to try (the next 10 are tried when it is taken)
+        port: first port to try; ports used by another program are skipped (then the next 9, then any free one)
         config_path: settings the page starts with (default: pvreport/config.json)
         open_browser: open the page in the browser
 
@@ -179,21 +179,82 @@ def serve(port=8765, config_path=None, open_browser=True):
     Example:
         serve(8765)   # then open http://127.0.0.1:8765
     """
+    # 1. a port nobody else uses (port 0 = let the computer choose a free one)
     Handler.params = load_config(config_path)
-    for p in range(port, port + 10):
+    server = None
+    for p in ([port] + list(range(port + 1, port + 10)) if port else []) + [0]:
+        if p and port_in_use(p):
+            print(f"[PVREPORT] port {p} is used by another program - trying another")
+            continue
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", p), Handler)
+            server = AppServer(("127.0.0.1", p), Handler)
             break
         except OSError:
             continue
-    else:
-        raise OSError(f"ports {port}-{port + 9} are all in use")
+    if server is None:
+        raise OSError("no free port found")
+
+    # 2. tell the user where the page is
     url = f"http://127.0.0.1:{server.server_port}/"
-    print(f"[PVREPORT] app running at {url}  (reports are saved in "
-          f"{Handler.params.get('report_folder') or os.getcwd()}; stop with Ctrl+C)")
+    line = "=" * 72
+    print(f"{line}\n[PVREPORT] PV report app is running. Open this address in a web browser on THIS computer:\n"
+          f"\n    {url}\n\n[PVREPORT] Reports are saved in {Handler.params.get('report_folder') or os.getcwd()}."
+          f"\n[PVREPORT] Stop the app with Ctrl+C.\n{line}")
     if open_browser:
-        threading.Timer(0.5, webbrowser.open, (url,)).start()
+        threading.Timer(0.5, open_page, (url, server.server_port)).start()
     return server
+
+
+class AppServer(ThreadingHTTPServer):
+    """Web server that never shares its port with another program (the default would allow it on some systems)."""
+
+    allow_reuse_address = False
+    allow_reuse_port = False
+
+
+def port_in_use(port):
+    """
+    Args:
+        port: port number on this computer
+
+    Returns:
+        True when another program already answers on 127.0.0.1:port (or on localhost IPv6)
+    """
+    import socket
+    for family, host in ((socket.AF_INET, "127.0.0.1"), (socket.AF_INET6, "::1")):
+        try:
+            with socket.socket(family, socket.SOCK_STREAM) as s:
+                s.settimeout(0.3)
+                if s.connect_ex((host, port)) == 0:
+                    return True
+        except OSError:
+            pass
+    return False
+
+
+def open_page(url, port):
+    """
+    Open the app in the browser; when that is not possible (server without screen, ssh), say what to do.
+
+    Args:
+        url: address of the app
+        port: its port (for the ssh tunnel example)
+    """
+    no_screen = os.name == "posix" and not (os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY")) \
+        and not os.path.exists("/System")  # macOS has no DISPLAY but does have a screen
+    opened = False
+    if not no_screen:
+        try:
+            opened = webbrowser.open(url)
+        except Exception:
+            opened = False
+    if not opened:
+        host = os.uname().nodename if hasattr(os, "uname") else "this-computer"
+        user = os.environ.get("USER", "you")
+        print(f"[PVREPORT] Could not open a browser here. Either:\n"
+              f"  - open a browser on this computer (e.g. in NoMachine / the desktop) and go to {url}\n"
+              f"  - or, on your own computer, run:  ssh -N -L {port}:127.0.0.1:{port} {user}@{host}\n"
+              f"    then open {url} in your own browser (keep that ssh running)")
 
 
 def main():
