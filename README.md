@@ -141,7 +141,24 @@ Without `--since` / `--until` it shows the last 14 days. Move the mouse over a c
 that time. "Change per day" is a straight-line fit since the last big jump (refill, pump-down), e.g. the LN2
 level in %/day or the flight tube leak in Torr/day.
 
-The PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
+### Your own PV list (PV settings tab)
+
+The **PV settings** tab in the report page lets you choose which PVs are in the report, without editing JSON:
+
+- Change page titles, labels, PV names and units; tick *Change per day*, *Log scale*, *Name checked*; add
+  reference lines (e.g. `0.3, 5`); add, move (↑ ↓) or delete PVs and pages.
+- **Name** each set of settings, e.g. "Cryocooler only" or "Proposal 312345". **New** starts empty settings,
+  **Copy** copies the current ones; pick between them in the *Settings* list. They are kept in this browser
+  (on this computer).
+- **Export** saves the current settings as a `.json` file (e.g. `cryocooler_only.json`); **Import…** reads one
+  back (also on another computer, or one a colleague sent). **Use this report's settings** undoes your changes.
+- To make a report with them, put the file in this folder and run
+  `pixi run report --config cryocooler_only.json --since 2026-12-01 --until 2026-12-15`. The report is then
+  called `pv_report_cryocooler_only_20261201_20261215.html`.
+
+To start without the archiver, open the demo page (`pixi run report-demo`) and use its PV settings tab.
+
+The standard PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
 (`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a plot
 label in the CSS reports or is a guess; a PV with `"pv": "ADD-PV-NAME-HERE"` is not known yet: type the
 archiver name over it (cryocooler pressures,
@@ -162,6 +179,7 @@ PVs that gave no data.
 | `pvreport/get_data.py` | PV data from the archiver, a CSV file, or demo data |
 | `pvreport/render_report.py` | writes the PV report page (charts, tables, notes) |
 | `pvreport/assets/report.css`, `report.js` | look of the report, value read-out, Print / PDF, Save page |
+| `pvreport/assets/settings.js` | the PV settings tab: edit, name, import and export settings |
 | `pvreport/config.json` | archiver address, time zone, and the PV groups |
 
 ## Tests

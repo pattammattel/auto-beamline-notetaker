@@ -70,6 +70,7 @@
     copy.querySelectorAll(".readout").forEach(function (r) { r.hidden = true; r.innerHTML = ""; });
     copy.querySelectorAll(".chart .cursor").forEach(function (c) { c.setAttribute("visibility", "hidden"); });
     copy.querySelector(".toolbar .saved").hidden = true;
+    copy.querySelector("#settings-editor").innerHTML = "";  // the settings tab is built again when the copy opens
     var blob = new Blob(["<!DOCTYPE html>\n" + copy.outerHTML], {type: "text/html"});
     var name = decodeURIComponent(location.pathname.split("/").pop() || "pv_report.html").replace(/(_notes)?\.html?$/i, "");
     var link = document.createElement("a");
@@ -81,9 +82,18 @@
     changed = false;
     document.querySelector(".toolbar .saved").hidden = true;
   }
+  function showTab(name) {
+    document.getElementById("report").hidden = name !== "report";
+    document.getElementById("settings").hidden = name !== "settings";
+    document.querySelectorAll(".toolbar .tab").forEach(function (b) {
+      b.classList.toggle("active", b.getAttribute("data-tab") === name);
+    });
+    window.scrollTo(0, 0);
+  }
   document.querySelector(".toolbar").addEventListener("click", function (ev) {
-    var action = ev.target.getAttribute("data-action");
-    if (action === "print") { window.print(); }
+    var action = ev.target.getAttribute("data-action"), tab = ev.target.getAttribute("data-tab");
+    if (tab) { showTab(tab); }
+    if (action === "print") { showTab("report"); window.print(); }
     if (action === "save") { save(); }
   });
 })();

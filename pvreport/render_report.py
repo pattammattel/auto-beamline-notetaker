@@ -395,25 +395,35 @@ def render_report(params, data, since, until, problems=None, source="archiver", 
              + ('<p class="demo">DEMO DATA - made-up numbers to try the page, not real beamline data.</p>' if demo else "")
              + f'<p class="meta">{since:%Y-%m-%d %H:%M} to {until:%Y-%m-%d %H:%M} ({esc(params.get("timezone", ""))})'
                f' &middot; data from {esc(source)} &middot; made {esc(made)}</p>'
+             + f'<p class="meta">PV settings: <b>{esc(params.get("name", ""))}</b></p>'
              + f'<h3>Pages</h3><ol class="contents">{contents}</ol>'
              + (f'<h3>To check</h3><ul class="checks">{"".join(checks)}</ul>' if checks else "")
              + '<p class="hint">Move the mouse over a chart to read the values at that time. Click in the '
                'notes box under a chart to write. <b>Save page</b> keeps your notes in a new file; '
-               '<b>Print / PDF</b> makes a PDF (choose "Save as PDF").</p></section>')
+               '<b>Print / PDF</b> makes a PDF (choose "Save as PDF"). The <b>PV settings</b> tab changes which PVs '
+               'are in the report.</p></section>')
 
     # 3. the page
     with open(os.path.join(ASSETS, "report.css"), encoding="utf-8") as f:
         css = f.read()
-    with open(os.path.join(ASSETS, "report.js"), encoding="utf-8") as f:
-        js = f.read()
+    js = ""
+    for name in ("report.js", "settings.js"):
+        with open(os.path.join(ASSETS, name), encoding="utf-8") as f:
+            js += f.read() + "\n"
     title = f'{params.get("title", "PV report")} {period}'
     hover_json = json.dumps(hovers).replace("</", "<\\/")
+    config_json = json.dumps(params, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><style>{css}</style></head>'
             f'<body{" class=demo-data" if demo else ""}><nav class="toolbar">'
+            f'<button type="button" class="tab active" data-tab="report">Report</button>'
+            f'<button type="button" class="tab" data-tab="settings">PV settings</button>'
+            f'<span class="gap"></span>'
             f'<button type="button" data-action="print">Print / PDF</button>'
             f'<button type="button" data-action="save">Save page</button>'
             f'<span class="saved" hidden>notes changed - use Save page to keep them</span></nav>'
-            f'<main>{cover}{"".join(pages)}</main>'
+            f'<main id="report">{cover}{"".join(pages)}</main>'
+            f'<main id="settings" hidden><div id="settings-editor"></div></main>'
             f'<script id="hover-data" type="application/json">{hover_json}</script>'
+            f'<script id="report-config" type="application/json">{config_json}</script>'
             f'<script>{js}</script></body></html>')

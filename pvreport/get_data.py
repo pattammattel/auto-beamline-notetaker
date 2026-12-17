@@ -15,6 +15,7 @@ import json
 import math
 import os
 import random
+import re
 import zlib
 
 DEFAULT_CONFIG = os.path.join(os.path.dirname(__file__), "config.json")
@@ -28,15 +29,32 @@ def load_config(path=None):
         path: config JSON (default: pvreport/config.json)
 
     Returns:
-        params dict; a pv that is still the placeholder ADD-PV-NAME-HERE (or blank) becomes "" = not set yet
+        params dict; a pv that is still the placeholder ADD-PV-NAME-HERE (or blank) becomes "" = not set yet;
+        "name" is the file name when the file has none
+
+    Example:
+        params = load_config("cryo_project.json")   # exported from the PV settings tab of a report
     """
-    with open(path or DEFAULT_CONFIG, encoding="utf-8") as f:
+    path = path or DEFAULT_CONFIG
+    with open(path, encoding="utf-8") as f:
         params = json.load(f)
+    params["name"] = str(params.get("name") or os.path.splitext(os.path.basename(path))[0]).strip()
     for group in params["groups"]:
         for item in group["pvs"]:
             pv = item.get("pv", "").strip()
             item["pv"] = "" if pv.upper() == PLACEHOLDER else pv
     return params
+
+
+def slug(text):
+    """
+    Args:
+        text: a name, e.g. "HXN weekly"
+
+    Returns:
+        text for a file name, e.g. "hxn_weekly"
+    """
+    return re.sub(r"[^a-z0-9]+", "_", text.lower()).strip("_") or "pv"
 
 
 def report_pvs(params):

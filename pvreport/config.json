@@ -1,5 +1,6 @@
 {
   "_about": "Settings for the PV report (python -m pvreport). One page per group. Each PV: label, pv (archiver name), unit, source (where the name was found, files in hxn-profile-collection/startup unless named). 'confirmed': false = the name is not in the startup files (taken from a plot label in HXN_CSS_Reports, or a guess): check it in CSS / the archiver. pv \"ADD-PV-NAME-HERE\" = not known yet: type the archiver name over it. Options per PV: log (log scale, for pressures), lines (reference lines, e.g. [0.3]), rate (show the change per day, e.g. LN2 level or flight tube leak rate).",
+  "name": "HXN weekly",
   "title": "HXN beamline report",
   "archiver_url": "pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval",
   "timezone": "US/Eastern",

@@ -46,6 +46,17 @@ class PvReportTests(unittest.TestCase):
         self.assertEqual(archiver_http_url("pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval"),
                          "http://epics-services-hxn.nsls2.bnl.local:10368")
 
+    def test_own_settings_file_gets_its_file_name_and_is_in_the_page(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "cryo_project.json")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write('{"groups": [{"title": "Cryo", "pvs": [{"label": "LN2", "pv": "ADD-PV-NAME-HERE"}]}]}')
+            params = load_config(path)
+        self.assertEqual(params["name"], "cryo_project")
+        page = render_report(params, {}, T0, T0 + DAY, source="demo")
+        self.assertIn('id="report-config"', page)
+        self.assertIn('data-tab="settings"', page)
+
     def test_placeholder_pv_names_are_not_read(self):
         params = load_config()
         self.assertNotIn("ADD-PV-NAME-HERE", report_pvs(params))
