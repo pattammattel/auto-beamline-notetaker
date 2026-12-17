@@ -38,11 +38,33 @@ def load_config(path=None):
     path = path or DEFAULT_CONFIG
     with open(path, encoding="utf-8") as f:
         params = json.load(f)
-    params["name"] = str(params.get("name") or os.path.splitext(os.path.basename(path))[0]).strip()
+    return prepare_config(params, os.path.splitext(os.path.basename(path))[0])
+
+
+def prepare_config(params, name="PV report"):
+    """
+    Tidy settings read from a file or sent by the app page.
+
+    Args:
+        params: settings dict (changed in place)
+        name: name to use when the settings have none
+
+    Returns:
+        params; placeholder / blank PV names become "", "name" always set
+
+    Example:
+        params = prepare_config(json.loads(text), "my settings")
+    """
+    if not isinstance(params.get("groups"), list):
+        raise ValueError('settings have no "groups" list')
+    params["name"] = str(params.get("name") or name).strip() or name
     for group in params["groups"]:
+        group.setdefault("title", "")
+        group["pvs"] = group.get("pvs") or []
         for item in group["pvs"]:
-            pv = item.get("pv", "").strip()
+            pv = str(item.get("pv") or "").strip()
             item["pv"] = "" if pv.upper() == PLACEHOLDER else pv
+            item["label"] = str(item.get("label") or item["pv"] or "(no label)")
     return params
 
 
@@ -128,7 +150,7 @@ def archiver_http_url(url):
     return url
 
 
-def fetch_archiver(pvs, since, until, params):
+def fetch_archiver(pvs, since, until, params, progress=None):
     """
     Read PVs from the EPICS archiver with arvpyf (needs access to the archiver, i.e. a beamline computer).
 
@@ -136,15 +158,18 @@ def fetch_archiver(pvs, since, until, params):
         pvs: list of PV names
         since, until: datetimes
         params: settings dict (archiver_url, timezone)
+        progress: optional function(done, total, text), called after each PV (for the app page)
 
     Returns:
-        (data dict, problems dict {pv: message}) - a PV that fails does not stop the others
+        (data dict, problems dict {pv: message}) - a PV that fails does not stop the others, but when the
+        archiver cannot be reached at all the rest are skipped (each would wait for the network again)
 
     Example:
         data, problems = fetch_archiver(["SR:C03-BI{DCCT:1}I:Real-I"], since, until, params)
     """
     # 1. connect
     from arvpyf.ar import ArchiverReader  # only needed here, so CSV / demo reports work without it
+    from requests.exceptions import ConnectionError as NoConnection
     url = archiver_http_url(params["archiver_url"])
     print(f"[PVREPORT] archiver {url}, {len(pvs)} PVs, {since} to {until}")
     reader = ArchiverReader({"url": url, "timezone": params["timezone"]})
@@ -154,9 +179,19 @@ def fetch_archiver(pvs, since, until, params):
     for n, pv in enumerate(pvs, start=1):
         try:
             df = reader.get(pv, since.strftime(TIME_FORMAT), until.strftime(TIME_FORMAT))
-        except Exception as exc:  # network error, unknown PV, ...
+        except NoConnection as exc:
+            text = f"archiver not reachable ({url}) - is this a beamline computer?"
+            for rest in pvs[n - 1:]:
+                problems[rest] = text
+            print(f"[PVREPORT] {text} {exc}")
+            if progress:
+                progress(len(pvs), len(pvs), text)
+            break
+        except Exception as exc:  # unknown PV, archiver error, ...
             problems[pv] = f"could not read: {exc}"
             print(f"[PVREPORT] {n}/{len(pvs)} {pv}: {problems[pv]}")
+            if progress:
+                progress(n, len(pvs), f"{pv}: could not read")
             continue
         times = df["time"].dt.tz_localize(None).dt.to_pydatetime() if len(df) else []
         points = [(t, v) for t, v in zip(times, (to_number(x) for x in df["data"])) if v is not None]
@@ -164,6 +199,8 @@ def fetch_archiver(pvs, since, until, params):
             problems[pv] = "values are not single numbers (text or waveform)"
         data[pv] = points
         print(f"[PVREPORT] {n}/{len(pvs)} {pv}: {len(points)} values")
+        if progress:
+            progress(n, len(pvs), f"{pv}: {len(points)} values")
     return data, problems
 
 

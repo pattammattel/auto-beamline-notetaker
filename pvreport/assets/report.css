@@ -95,3 +95,26 @@ body.demo-data #report .page:not(.cover) h2::after { content: "  DEMO DATA"; col
 .set-move button { padding: 1px 6px !important; }
 @media print { #settings { display: none !important; } }
 .set-group { overflow-x: auto; }
+
+/* app page (pixi run report-app) */
+.toolbar .tab:disabled { opacity: .45; cursor: not-allowed; }
+.toolbar label.bar { color: #cfd8e3; font-size: 13px; display: flex; align-items: center; gap: 5px; }
+.toolbar label.bar[hidden] { display: none; }
+.toolbar input[type=date], .toolbar select, .toolbar #csv { font: inherit; font-size: 13px; padding: 3px 5px; border: 0; border-radius: 4px; }
+.toolbar #csv { width: 180px; }
+.toolbar button.make { background: #3a9d23; color: #fff; font-weight: 600; padding: 6px 16px; }
+.toolbar button.make:hover { background: #2f8a1b; }
+.toolbar button.make:disabled { background: #7a8a7a; cursor: wait; }
+#progress { position: sticky; top: 47px; z-index: 4; display: flex; align-items: center; gap: 12px; padding: 8px 16px;
+  background: #fffbe6; border-bottom: 1px solid #e0b100; font-size: 14px; }
+#progress.error { background: #fff1f0; border-color: #d9534f; color: #a12a26; }
+#progress .bar-out { flex: 0 0 220px; height: 8px; background: #e3e6ea; border-radius: 4px; overflow: hidden; }
+#progress .bar-in { height: 100%; width: 5%; background: #3a9d23; transition: width .3s; }
+#progress.error .bar-out { display: none; }
+body.app main#report { max-width: none; padding: 0; }
+#report-info { margin: 0; padding: 6px 16px; font-size: 13px; color: #2b6a2b; background: #eef7ec; word-break: break-all; }
+#report-frame { display: block; width: 100%; height: calc(100vh - 80px); border: 0; background: #eef0f3; }
+#progress[hidden] { display: none; }
+body.app .toolbar { flex-wrap: wrap; }
+body.app .toolbar button, body.app .toolbar label.bar { white-space: nowrap; }
+#report-info.error { color: #a12a26; background: #fff1f0; }

@@ -11,6 +11,9 @@ and add notes / pictures / code in the browser and save a new HTML file. The `.j
 
 ## Rules
 - Python standard library only; the page is plain HTML + CSS + JavaScript, works offline (no CDN, no server).
+- Exception, `pvreport` (PV reports from the archiver): needs `arvpyf` (Pixi), and `pixi run report-app` runs a small
+  stdlib web server on 127.0.0.1 (a browser page cannot read the archiver). The report files it writes still work
+  offline. Check it with `pixi run report-demo` and the app's demo data.
 - Code style (X-AutoMap style): plain functions rather than classes, settings in `notetaker/config.json`
   as a params dict, numbered step comments (`# 1. ...`), `[NOTES]` prints, docstrings with
   Args / Returns / Example.

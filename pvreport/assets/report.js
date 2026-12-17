@@ -72,7 +72,8 @@
     copy.querySelector(".toolbar .saved").hidden = true;
     copy.querySelector("#settings-editor").innerHTML = "";  // the settings tab is built again when the copy opens
     var blob = new Blob(["<!DOCTYPE html>\n" + copy.outerHTML], {type: "text/html"});
-    var name = decodeURIComponent(location.pathname.split("/").pop() || "pv_report.html").replace(/(_notes)?\.html?$/i, "");
+    var name = (document.body.getAttribute("data-file") || decodeURIComponent(location.pathname.split("/").pop()) ||
+      "pv_report.html").replace(/(_notes)?\.html?$/i, "");
     var link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
     link.download = name + "_notes.html";
@@ -97,4 +98,7 @@
     if (action === "save") { save(); }
   });
   if (location.hash === "#settings") { showTab("settings"); }  // link straight to the PV settings tab
+  if (window.self !== window.top) {  // shown inside the app page: the app has its own settings tab
+    document.querySelectorAll(".toolbar .tab").forEach(function (b) { b.hidden = true; });
+  }
 })();

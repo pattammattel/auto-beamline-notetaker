@@ -17,6 +17,7 @@ pixi install
 pixi run test
 pixi run example
 pixi run report-demo
+pixi run report-app
 ```
 
 ## Make notes from a session
@@ -127,51 +128,56 @@ The original `.jsonl` log is never changed. The notebook is a separate file.
 **New users: start with the [user guide](docs/pv_report_guide.html)** (open `docs/pv_report_guide.html` in a browser):
 step-by-step, with screenshots and copy buttons for the commands.
 
-`python -m pvreport` reads beamline PVs from the EPICS archiver (with `arvpyf`) and writes one HTML page,
-like the HXN CSS reports: one page per group (storage ring beam, cryocooler, mono temperature and vacuum,
-beam stability X / Y, M1 mirror temperature, FE xBPM sigma, B/C-hutch xBPM sigma, orbit feedback, flight tube), each with stacked charts on one
-time axis, a table (last, lowest, highest, average, change per day) and a box for your notes.
-**Print / PDF** in the page makes the PDF (one landscape page per group); **Save page** keeps your notes.
+Reports of beamline PVs from the EPICS archiver (read with `arvpyf`), like the HXN CSS report slides: one page per
+group (storage ring beam, cryocooler, mono temperature and vacuum, beam stability X / Y, M1 mirror temperature,
+FE xBPM sigma, B/C-hutch xBPM sigma, orbit feedback, flight tube), each with stacked charts on one time axis, a
+table (last, lowest, highest, average, change per day) and a box for your notes. **Print / PDF** makes the PDF
+(one landscape page per group); **Save page** keeps your notes.
+
+### The app (normal way)
 
 ```bash
-pixi run report --since 2026-12-01 --until 2026-12-15                      # beamline computer (archiver)
-pixi run report --since 2026-12-01 --until 2026-12-15 --save-csv dec.csv   # ... and keep the numbers
+pixi run report-app
+```
+
+opens the PV report page in the browser (`http://127.0.0.1:8765`; a small web server on this computer only, stop
+it with Ctrl+C):
+
+1. **Tab 1, PV settings**: choose the PVs. Change page titles, labels, PV names and units; tick *Change per day*,
+   *Log scale*, *Name checked*; reference lines (e.g. `0.3, 5`); add, move or delete PVs and pages.
+   **Name** each set of settings (e.g. "Cryocooler only", "Proposal 312345"); **New**, **Copy**, **Delete**;
+   **Export** / **Import...** a `.json` file. Settings are kept in the browser.
+2. Choose the dates (**From**, **To (including)**) and the data (archiver, a saved CSV file, or demo data), then
+   **Make report**. A progress bar shows the PVs being read.
+3. **Tab 2, Report**: the report, also saved as `pv_report_<name>_<from>_<day after to>.html` in the **Report save
+   folder** of the settings (made if missing; empty = the folder where report-app was started). Tick
+   *keep numbers (CSV)* to also save the data next to it, to make the report again without the archiver.
+
+When the archiver cannot be reached, the app stops after the first PV and says so (instead of waiting for each
+PV).
+
+### Command line (automatic runs)
+
+Export the settings from tab 1 (e.g. `cryocooler_only.json`, with *Days* and *Report save folder* set), then:
+
+```bash
+pixi run report --config cryocooler_only.json                              # last "Days" days, into the save folder
+pixi run report --config cryocooler_only.json --since 2026-12-01 --until 2026-12-15
+pixi run report --since 2026-12-01 --until 2026-12-15 --save-csv dec.csv   # standard settings, keep the numbers
 pixi run report --since 2026-12-01 --until 2026-12-15 --from-csv dec.csv   # any computer, no archiver
 pixi run report-demo                                                       # made-up data -> examples/pv_report_demo.html
 ```
 
-Without `--since` / `--until` it shows the last 14 days. Move the mouse over a chart to read the values at
-that time. "Change per day" is a straight-line fit since the last big jump (refill, pump-down), e.g. the LN2
-level in %/day or the flight tube leak in Torr/day.
+`--until` is the end (not included): `--until 2026-12-15` covers Dec 1-14. `-o` chooses the file name. A weekly
+`cron` line is in the user guide.
 
-### Your own PV list (PV settings tab)
+### The standard PV list
 
-The **PV settings** tab in the report page lets you choose which PVs are in the report, without editing JSON:
-
-- Change page titles, labels, PV names and units; tick *Change per day*, *Log scale*, *Name checked*; add
-  reference lines (e.g. `0.3, 5`); add, move (↑ ↓) or delete PVs and pages.
-- **Name** each set of settings, e.g. "Cryocooler only" or "Proposal 312345". **New** starts empty settings,
-  **Copy** copies the current ones; pick between them in the *Settings* list. They are kept in this browser
-  (on this computer).
-- **Export** saves the current settings as a `.json` file (e.g. `cryocooler_only.json`); **Import…** reads one
-  back (also on another computer, or one a colleague sent). **Use this report's settings** undoes your changes.
-- To make a report with them, put the file in this folder and run
-  `pixi run report --config cryocooler_only.json --since 2026-12-01 --until 2026-12-15`. The report is then
-  called `pv_report_cryocooler_only_20261201_20261215.html`.
-- **Report save folder**: where the report is written (e.g. `/nsls2/data/hxn/shared/reports` or `~/pv_reports`;
-  made if missing). Empty = the folder you run the command in. With this in the `.json` file a scheduled job
-  only needs `pixi run report --config cryocooler_only.json` (last 14 days, saved in that folder). `-o` still
-  wins when given.
-
-To start without the archiver, open `examples/pv_report_demo.html` (made-up data, kept in the repo) and use its
-PV settings tab. `pixi run report-demo` makes it again.
-
-The standard PVs are in `pvreport/config.json` (`groups` → `pvs`). Each PV says where its name was found
-(`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a plot
-label in the CSS reports or is a guess; a PV with `"pv": "ADD-PV-NAME-HERE"` is not known yet: type the
-archiver name over it (cryocooler pressures,
-temperatures and flow, mono and M1 thermocouples, chamber O2). The first page of the report lists both, and
-PVs that gave no data.
+The standard settings ("HXN weekly") are `pvreport/config.json` (`groups` -> `pvs`). Each PV says where its name
+was found (`source`, files in `hxn-profile-collection/startup`). `"confirmed": false` means the name came from a
+plot label in the CSS reports or is a guess; `"pv": "ADD-PV-NAME-HERE"` is not known yet (cryocooler pressures,
+temperatures and flow, mono and M1 thermocouples, chamber O2, ...) and is left out of the report. The first page
+of the report lists both, and PVs that gave no data.
 
 ## Files
 
@@ -189,6 +195,7 @@ PVs that gave no data.
 | `pvreport/render_report.py` | writes the PV report page (charts, tables, notes) |
 | `pvreport/assets/report.css`, `report.js` | look of the report, value read-out, Print / PDF, Save page |
 | `docs/pv_report_guide.html`, `docs/images/` | user guide for the PV report (plain language, screenshots) |
+| `pvreport/app.py`, `pvreport/assets/app.js` | the app (`pixi run report-app`): page, Make report, progress |
 | `pvreport/assets/settings.js` | the PV settings tab: edit, name, import and export settings |
 | `pvreport/config.json` | archiver address, time zone, and the PV groups |
 

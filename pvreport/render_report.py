@@ -350,7 +350,7 @@ def group_page(n, group, data, problems, t0, t1, params, period):
     return page, hover
 
 
-def render_report(params, data, since, until, problems=None, source="archiver", made=None):
+def render_report(params, data, since, until, problems=None, source="archiver", made=None, file_name=""):
     """
     Args:
         params: settings dict
@@ -359,6 +359,7 @@ def render_report(params, data, since, until, problems=None, source="archiver", 
         problems: {pv: message} from fetch_archiver
         source: "archiver", "file <name>" or "demo"
         made: time the report was made (text)
+        file_name: name of the report file (Save page uses it for the copy with notes)
 
     Returns:
         html text
@@ -389,7 +390,8 @@ def render_report(params, data, since, until, problems=None, source="archiver", 
         checks.append("<li><b>Names not confirmed</b> (from a plot label or a guess, not found in the "
                       f"beamline profile): {', '.join(esc(p) for p in unconfirmed)}</li>")
     if unset:
-        checks.append(f"<li><b>PV names still missing</b> in config.json: {', '.join(esc(u) for u in unset)}</li>")
+        checks.append("<li><b>PV names still missing</b> (left out; fill them in on the PV settings tab): "
+                      f"{', '.join(esc(u) for u in unset)}</li>")
     cover = (f'<section class="page cover"><header><h1>{esc(params.get("title", "PV report"))}</h1>'
              f'<span class="period">{esc(period)}</span></header>'
              + ('<p class="demo">DEMO DATA - made-up numbers to try the page, not real beamline data.</p>' if demo else "")
@@ -415,7 +417,7 @@ def render_report(params, data, since, until, problems=None, source="archiver", 
     config_json = json.dumps(params, ensure_ascii=False).replace("</", "<\\/")
     return (f'<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>{esc(title)}</title>'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><style>{css}</style></head>'
-            f'<body{" class=demo-data" if demo else ""}><nav class="toolbar">'
+            f'<body{" class=demo-data" if demo else ""} data-file="{esc(file_name)}"><nav class="toolbar">'
             f'<button type="button" class="tab active" data-tab="report">Report</button>'
             f'<button type="button" class="tab" data-tab="settings">PV settings</button>'
             f'<span class="gap"></span>'

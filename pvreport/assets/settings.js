@@ -5,6 +5,8 @@
   var pageConfig = clean(JSON.parse(document.getElementById("report-config").textContent));
   var box = document.getElementById("settings-editor");
   var store = readStore(), current = pageConfig.name, lastStatus = "";
+  var APP = document.body.classList.contains("app");  // the app page (pixi run report-app), not a saved report
+  var ORIGIN = APP ? "the standard settings" : "this report's settings";
 
   // 1. keeping settings in this browser
   function readStore() {
@@ -160,10 +162,10 @@
   }
 
   function reloadFromPage() {
-    if (!confirm("Replace \"" + pageConfig.name + "\" in this browser with the settings this report was made with?")) { return; }
+    if (!confirm("Replace \"" + pageConfig.name + "\" in this browser with " + ORIGIN + "?")) { return; }
     store[pageConfig.name] = clean(pageConfig);
     current = pageConfig.name;
-    keep("Settings taken from this report again.");
+    keep("Took " + ORIGIN + " again.");
     render();
   }
 
@@ -215,7 +217,7 @@
 
     var picker = el("select", {id: "set-picker", on: {change: function (ev) { current = ev.target.value; status("Showing \"" + current + "\"."); render(); }}});
     Object.keys(store).sort().forEach(function (name) {
-      var opt = el("option", {value: name, text: name + (name === pageConfig.name ? "  (this report)" : "")});
+      var opt = el("option", {value: name, text: name + (name === pageConfig.name ? (APP ? "  (standard)" : "  (this report)") : "")});
       opt.selected = name === current;
       picker.appendChild(opt);
     });
@@ -232,7 +234,8 @@
           download(toText(store[current]), fileName(current));
           status("Saved " + fileName(current) + " to your Downloads folder.");
         }),
-        button("Use this report's settings", "undo your changes: take the settings this report was made with", reloadFromPage)]),
+        button(APP ? "Back to standard settings" : "Use this report's settings",
+          "undo your changes to \"" + pageConfig.name + "\": take " + ORIGIN + " again", reloadFromPage)]),
       el("p", {"class": "set-status", text: lastStatus}),
       general(cfg), howTo(cfg)]));
 
@@ -261,13 +264,22 @@
       field("Archiver address", "archiver_url", "pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval"),
       field("Time zone", "timezone", "US/Eastern"),
       field("Days (when no dates given)", "default_days", "14", true),
-      field("Report save folder (empty = the folder you run the command in)", "report_folder",
+      field(APP ? "Report save folder (empty = the folder where report-app was started)"
+        : "Report save folder (empty = the folder you run the command in)", "report_folder",
         "e.g. /nsls2/data/hxn/shared/reports or ~/pv_reports")]);
   }
 
   function howTo(cfg) {
     var pvs = 0, missing = 0;
     cfg.groups.forEach(function (g) { g.pvs.forEach(function (p) { pvs += 1; if (!p.pv) { missing += 1; } }); });
+    var counts = cfg.groups.length + " pages, " + pvs + " PVs" + (missing ? ", " + missing + " PV names still missing (left out)" : "") + ".";
+    if (APP) {
+      return el("div", {"class": "set-howto"}, [el("p", {text: counts}),
+        el("p", {text: "When you are happy: choose the dates at the top and click Make report. The report is saved in " +
+          (cfg.report_folder ? cfg.report_folder : "the folder where report-app was started") + "."}),
+        el("p", {text: "For automatic runs (no browser): Export, then run"}),
+        el("code", {text: "pixi run report --config " + fileName(cfg.name)})]);
+    }
     return el("div", {"class": "set-howto"}, [
       el("p", {text: cfg.groups.length + " pages, " + pvs + " PVs" + (missing ? ", " + missing + " PV names still missing" : "") + "."}),
       el("p", {text: "To use these settings: Export, put " + fileName(cfg.name) +
@@ -322,9 +334,10 @@
         button("✕", "delete this PV", function () { g.pvs.splice(pi, 1); keep(); render(); })])]);
   }
 
+  window.pvSettings = {current: function () { return JSON.parse(JSON.stringify(store[current])); }};
   var changed = JSON.stringify(store[current]) !== JSON.stringify(pageConfig);
   keep();
   render();
   status(changed ? "Showing your changed \"" + current + "\" kept in this browser. \"Use this report's settings\" undoes the changes."
-    : "Settings \"" + current + "\" from this report. Changes are kept in this browser; Export makes the .json file.");
+    : "Settings \"" + current + "\"" + (APP ? "" : " from this report") + ". Changes are kept in this browser; Export makes the .json file.");
 })();

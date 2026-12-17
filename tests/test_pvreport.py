@@ -69,6 +69,42 @@ class PvReportTests(unittest.TestCase):
             self.assertEqual(written, os.path.join(out, "pv_report_cryo_20261201_20261202.html"))
             self.assertTrue(os.path.exists(written))
 
+    def test_app_makes_the_report_from_the_settings_of_the_page(self):
+        import threading
+        import time
+        import urllib.request
+        from pvreport import app
+        server = app.serve(0, open_browser=False)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        url = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                settings = {"name": "App test", "report_folder": folder, "groups": [{"title": "Beam", "pvs": [
+                    {"label": "Beam current", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA"}]}]}
+
+                def post(body):
+                    req = urllib.request.Request(url + "/make", json.dumps(body).encode(),
+                                                 {"Content-Type": "application/json"})
+                    return json.load(urllib.request.urlopen(req))
+
+                self.assertFalse(post({"settings": settings, "from": "2026-12-14", "to": "2026-12-01",
+                                       "source": "demo"})["ok"])
+                self.assertTrue(post({"settings": settings, "from": "2026-12-01", "to": "2026-12-14",
+                                      "source": "demo"})["ok"])
+                for _ in range(100):
+                    state = json.load(urllib.request.urlopen(url + "/status"))
+                    if not state["running"]:
+                        break
+                    time.sleep(0.1)
+                self.assertEqual(state["error"], "")
+                self.assertEqual(state["path"], os.path.join(folder, "pv_report_app_test_20261201_20261215.html"))
+                self.assertTrue(os.path.exists(state["path"]))
+                page = urllib.request.urlopen(url + "/report").read().decode()
+                self.assertIn("Dec 1 - 14, 2026", page)
+        finally:
+            server.shutdown()
+            server.server_close()
+
     def test_placeholder_pv_names_are_not_read(self):
         params = load_config()
         self.assertNotIn("ADD-PV-NAME-HERE", report_pvs(params))
