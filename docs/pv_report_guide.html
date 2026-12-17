@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PV report - user guide</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { margin: 0; background: #eef0f3; color: #1d232b; font: 15px/1.55 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header.top { background: #24303f; color: #fff; padding: 22px 32px; }
+  header.top h1 { margin: 0; font-size: 26px; font-weight: 600; }
+  header.top p { margin: 4px 0 0; color: #cfd8e3; }
+  .wrap { display: flex; gap: 24px; max-width: 1240px; margin: 0 auto; padding: 20px; align-items: flex-start; }
+  nav.toc { position: sticky; top: 16px; flex: 0 0 230px; background: #fff; border-radius: 8px; padding: 12px 16px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, .1); font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 6px; }
+  nav.toc a { display: block; color: #24303f; text-decoration: none; padding: 3px 0; }
+  nav.toc a:hover { color: #2c7bb6; }
+  main { flex: 1; min-width: 0; }
+  section { background: #fff; border-radius: 8px; padding: 18px 26px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0, 0, 0, .1); }
+  h2 { margin: 0 0 8px; font-size: 21px; border-bottom: 2px solid #24303f; padding-bottom: 4px; }
+  h3 { margin: 18px 0 6px; font-size: 16px; }
+  .cmd { position: relative; background: #24303f; color: #fff; border-radius: 6px; padding: 10px 90px 10px 14px; margin: 8px 0;
+    font: 13.5px/1.5 Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+  .cmd button { position: absolute; top: 7px; right: 7px; font: 12px sans-serif; border: 0; border-radius: 4px; padding: 4px 10px;
+    background: #fff; color: #24303f; cursor: pointer; }
+  .cmd button.done { background: #3a9d23; color: #fff; }
+  .cmd .c { color: #9fb3c8; }
+  code { background: #eef1f5; border-radius: 3px; padding: 1px 5px; font: 13px Menlo, Consolas, monospace; }
+  img { display: block; max-width: 100%; border: 1px solid #c4c9d0; border-radius: 6px; margin: 10px 0 4px; }
+  .cap { color: #666; font-size: 13px; margin: 0 0 12px; }
+  .tip, .warn { border-radius: 6px; padding: 8px 12px; margin: 10px 0; }
+  .tip { background: #e8f3ff; border-left: 4px solid #2c7bb6; }
+  .warn { background: #fff3cd; border-left: 4px solid #e0b100; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 8px; border-bottom: 1px solid #e3e6ea; }
+  th { background: #f3f5f8; font-weight: 600; }
+  ol.steps > li { margin-bottom: 8px; }
+  .q { font-weight: 600; margin-top: 12px; }
+  @media (max-width: 900px) { .wrap { display: block; } nav.toc { position: static; margin-bottom: 16px; } }
+  @media print { nav.toc, .cmd button { display: none; } body { background: #fff; } section { box-shadow: none; break-inside: avoid-page; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>PV report - user guide</h1>
+  <p>Weekly beamline reports (cryocooler, mono, beam stability, vacuum, ...) from the archiver, as a web page and PDF.</p>
+</header>
+
+<div class="wrap">
+<nav class="toc">
+  <b>Contents</b>
+  <a href="#what">1. What it does</a>
+  <a href="#setup">2. First time setup</a>
+  <a href="#make">3. Make a report</a>
+  <a href="#read">4. Read the report</a>
+  <a href="#pvs">5. Choose the PVs</a>
+  <a href="#projects">6. Settings for each project</a>
+  <a href="#auto">7. Save folder and automatic reports</a>
+  <a href="#offline">8. No archiver on this computer</a>
+  <a href="#help">9. When something goes wrong</a>
+  <a href="#ref">10. All commands</a>
+</nav>
+
+<main>
+
+<section id="what">
+  <h2>1. What it does</h2>
+  <p>The PV report reads beamline signals (PVs) from the archiver for a period you choose, for example the last two
+    weeks, and puts them in <b>one web page</b>. The page opens in any browser, with no internet needed:</p>
+  <ul>
+    <li>One page per topic (storage ring beam, cryocooler, mono temperature, beam stability, mirror, xBPMs,
+      flight tube ...), like the HXN CSS report slides.</li>
+    <li>On each page: the signals as charts with the same time axis, a table with the last, lowest, highest and average
+      value, the <b>change per day</b> (e.g. LN2 level -0.6 %/day), and a box for your notes.</li>
+    <li><b>Print / PDF</b> makes the PDF (one landscape page per topic).</li>
+    <li>A <b>PV settings</b> tab to choose which PVs are in the report.</li>
+  </ul>
+  <p>To see what it looks like, open <code>examples/pv_report_demo.html</code> in the program folder. It uses
+    made-up data.</p>
+  <img src="images/report_cover.png" alt="First page of the report">
+  <p class="cap">First page: the period, the list of pages, and a "To check" list (PVs without data, or names
+    still missing).</p>
+</section>
+
+<section id="setup">
+  <h2>2. First time setup</h2>
+  <p>Do this once, on a beamline computer that can reach the archiver. Open a <b>Terminal</b> and type (or copy) these
+    lines one by one:</p>
+  <div class="cmd">git clone https://github.com/pattammattel/auto-beamline-notetaker.git
+cd auto-beamline-notetaker
+git switch weekly-report
+pixi install</div>
+  <p>The <code>pixi install</code> step downloads Python and the parts the program needs. It takes a few
+    minutes the first time.</p>
+  <div class="tip"><b>"pixi: command not found"?</b> Pixi is not installed on this computer. Ask the beamline computer
+    staff, or install it for your account with
+    <code>curl -fsSL https://pixi.sh/install.sh | bash</code>, then close and open the Terminal.</div>
+  <p><b>Later, to get the newest version:</b> go to the folder and update it.</p>
+  <div class="cmd">cd auto-beamline-notetaker
+git pull</div>
+</section>
+
+<section id="make">
+  <h2>3. Make a report</h2>
+  <ol class="steps">
+    <li>Open a Terminal and go to the program folder:
+      <div class="cmd">cd auto-beamline-notetaker</div></li>
+    <li>Make the report. Example: Dec 1 to Dec 14, 2026:
+      <div class="cmd">pixi run report --since 2026-12-01 --until 2026-12-15</div>
+      You will see one line per PV, e.g. <code>[PVREPORT] 1/25 SR:C03-BI{DCCT:1}I:Real-I: 8640 values</code>,
+      and at the end the name of the report file, e.g. <code>pv_report_hxn_weekly_20261201_20261215.html</code>.</li>
+    <li>Open the report in the browser:
+      <div class="cmd">firefox pv_report_hxn_weekly_20261201_20261215.html</div>
+      (or double-click the file in the file browser).</li>
+    <li>For a PDF: click <b>Print / PDF</b> at the top of the page and choose <b>Save as PDF</b>.</li>
+  </ol>
+  <div class="tip"><b>Dates:</b> the report runs <i>up to</i> the start of the <code>--until</code> day. To include
+    all of Dec 14, write <code>--until 2026-12-15</code>. You can add a time:
+    <code>--since "2026-12-14 08:00" --until "2026-12-14 18:00"</code>.<br>
+    With no dates, you get the <b>last 14 days up to now</b>: <code>pixi run report</code></div>
+  <p>Other choices:</p>
+  <table>
+    <tr><th>Add this</th><th>What it does</th></tr>
+    <tr><td><code>-o my_report.html</code></td><td>choose the file name (and folder) of the report</td></tr>
+    <tr><td><code>--config cryo.json</code></td><td>use your own PV list (see <a href="#projects">section 6</a>)</td></tr>
+    <tr><td><code>--save-csv dec.csv</code></td><td>also keep the numbers in a file, to make the report again later or on
+      another computer (see <a href="#offline">section 8</a>)</td></tr>
+  </table>
+</section>
+
+<section id="read">
+  <h2>4. Read the report</h2>
+  <img src="images/report_page.png" alt="A report page with charts, the mouse read-out and the table">
+  <p class="cap">One page of the report. The mouse is over the chart, so the box shows the values at that time.</p>
+  <ul>
+    <li><b>Charts</b>: one strip per signal, each with its own scale, all on the same time axis. Move the mouse over
+      a chart to read all values at that moment (the dotted line). Dashed lines are reference lines, such as
+      sigma = 0.3, or 5 and 10 Torr.</li>
+    <li><b>Table</b> under the charts:
+      <table>
+        <tr><th>Column</th><th>Meaning</th></tr>
+        <tr><td>Last</td><td>value at the end of the period</td></tr>
+        <tr><td>Lowest / Highest</td><td>smallest and largest value in the period</td></tr>
+        <tr><td>Average</td><td>average over time (a value counts for as long as it stayed)</td></tr>
+        <tr><td>Change per day</td><td>straight-line slope since the last big jump (refill, pump-down), e.g. LN2 level
+          -0.6 %/day or flight tube +0.5 Torr/day. Only for signals where you ticked "Change per day".</td></tr>
+        <tr><td>Note</td><td><i>name not confirmed</i>: the PV name is a guess, so check it once.
+          <i>PV name not set yet</i>: the name is still missing (<a href="#pvs">section 5</a>).
+          <i>no data</i>: the archiver had nothing for this period.</td></tr>
+      </table></li>
+    <li><b>Notes box</b>: click and type, e.g. "auto-refill at 25 % expected Jan 3". Notes are printed in the PDF.
+      To keep them in the page, click <b>Save page</b>. It downloads a new copy of the page with your notes
+      (<code>..._notes.html</code>).</li>
+  </ul>
+  <div class="warn">The notes are only kept if you click <b>Save page</b>. The browser warns you if you close the
+    page with unsaved notes.</div>
+</section>
+
+<section id="pvs">
+  <h2>5. Choose the PVs (PV settings tab)</h2>
+  <p>Click <b>PV settings</b> at the top of any report page:</p>
+  <img src="images/settings_tab.png" alt="The PV settings tab">
+  <p class="cap">The PV settings tab. Each "Page" box is one page of the report; each line is one signal.</p>
+  <ul>
+    <li><b>Fill in a missing PV</b>: lines with a grey <code>ADD-PV-NAME-HERE</code> have no PV name yet. Type the
+      archiver name over it, e.g. <code>XF:03IDA-OP{CC:1}L1Level_MON</code>. You can find names in CSS: open the
+      Data Browser plot (e.g. <i>HXN_CryoCooler.plt</i>) and look at the trace names.</li>
+    <li><b>Name checked</b>: tick it when you know the PV name is right. The "name not confirmed" note goes away.</li>
+    <li><b>Change per day</b>: shows the slope in the table (useful for LN2 level and vacuum leak rate).</li>
+    <li><b>Log scale</b>: for pressures that change over many decades (e.g. 1e-9 to 1e-6 Torr).</li>
+    <li><b>Reference lines</b>: numbers drawn as dashed lines, e.g. <code>0.3</code> or <code>5, 10</code>.</li>
+    <li><b>+ Add PV</b>, <b>+ Add page</b>; <b>↑ ↓</b> move a line or page; <b>✕</b> deletes it.</li>
+    <li>The <b>Report title</b>, <b>Archiver address</b>, <b>Time zone</b> and <b>Days</b> (how many days when you give no
+      dates) are at the top.</li>
+  </ul>
+  <p>Your changes are kept in this browser right away. <b>To use them for a report</b>, click <b>Export</b>. This
+    saves a <code>.json</code> file in your Downloads folder. Move it to the program folder, then run the command
+    shown in the tab, e.g.:</p>
+  <div class="cmd">pixi run report --config hxn_weekly.json --since 2026-12-01 --until 2026-12-15</div>
+  <div class="tip">You can also start from the demo page <code>examples/pv_report_demo.html</code>. Its PV settings
+    tab works the same way, so you can prepare your PV list on any computer.</div>
+</section>
+
+<section id="projects">
+  <h2>6. Settings for each project</h2>
+  <p>You can keep several PV lists, for example "HXN weekly" for the full report, "Cryocooler only" for the
+    cryocooler checks, and "Proposal 312345" for one experiment.</p>
+  <table>
+    <tr><th>Button</th><th>What it does</th></tr>
+    <tr><td><b>Name</b> box</td><td>rename the current settings (the name is also in the report file name)</td></tr>
+    <tr><td><b>Settings</b> list</td><td>switch between your settings</td></tr>
+    <tr><td><b>New</b></td><td>start a new, empty PV list (you are asked for a name)</td></tr>
+    <tr><td><b>Copy</b></td><td>copy the current settings under a new name, then change the copy</td></tr>
+    <tr><td><b>Delete</b></td><td>remove the settings from this browser (exported files are not touched)</td></tr>
+    <tr><td><b>Export</b></td><td>save the settings as a <code>.json</code> file, e.g. <code>cryocooler_only.json</code></td></tr>
+    <tr><td><b>Import…</b></td><td>read a <code>.json</code> settings file (yours, or one a colleague sent you)</td></tr>
+    <tr><td><b>Use this report's settings</b></td><td>undo your changes and go back to the settings the report was made with</td></tr>
+  </table>
+  <p>Example, a report with only the cryocooler signals:</p>
+  <ol class="steps">
+    <li>PV settings &rarr; <b>Copy</b> &rarr; type the name "Cryocooler only" in the <b>Name</b> box.</li>
+    <li>Delete the pages you do not need (✕ next to the page title).</li>
+    <li><b>Export</b> &rarr; move <code>cryocooler_only.json</code> into the program folder.</li>
+    <li>Run:
+      <div class="cmd">pixi run report --config cryocooler_only.json</div></li>
+  </ol>
+  <div class="warn">Settings in the browser are kept <b>only in that browser on that computer</b>. To keep them for
+    good, or to use them on the beamline computer, always <b>Export</b> them.</div>
+</section>
+
+<section id="auto">
+  <h2>7. Save folder and automatic reports</h2>
+  <p>In the PV settings tab, fill in <b>Report save folder</b>, e.g. <code>/nsls2/data/hxn/shared/reports/cryo</code>
+    or <code>~/pv_reports</code>. Reports made with these settings are then saved there. The folder is made if it
+    does not exist. Leave it empty to save the report in the folder where you run the command.</p>
+  <p>With the save folder and <b>Days</b> in the settings file, one short command makes the newest report:</p>
+  <div class="cmd">pixi run report --config cryocooler_only.json</div>
+  <p><b>Every Monday at 7:00, automatically:</b> set <b>Days</b> to 7, export the settings, then add one line to the
+    computer's timetable (<code>crontab -e</code> in a Terminal; ask the computer staff if you are not sure):</p>
+  <div class="cmd">0 7 * * 1 cd ~/auto-beamline-notetaker &amp;&amp; ~/.pixi/bin/pixi run report --config cryocooler_only.json</div>
+  <p class="cap">The numbers mean minute 0, hour 7, any day of the month, any month, day 1 of the week (Monday).
+    Change the folder path to where the program is on that computer.</p>
+</section>
+
+<section id="offline">
+  <h2>8. No archiver on this computer</h2>
+  <p>Only beamline computers can reach the archiver. To make or redo the report on a laptop:</p>
+  <ol class="steps">
+    <li>On the beamline computer, make the report and keep the numbers:
+      <div class="cmd">pixi run report --since 2026-12-01 --until 2026-12-15 --save-csv dec.csv</div></li>
+    <li>Copy <code>dec.csv</code> to the laptop (e-mail, USB stick, shared folder).</li>
+    <li>On the laptop (in the program folder):
+      <div class="cmd">pixi run report --since 2026-12-01 --until 2026-12-15 --from-csv dec.csv</div></li>
+  </ol>
+  <p>The report page itself (the <code>.html</code> file) needs nothing: you can e-mail it and open it anywhere.</p>
+</section>
+
+<section id="help">
+  <h2>9. When something goes wrong</h2>
+  <p class="q">Every PV says "could not read", or the command waits a long time</p>
+  <p>This computer cannot reach the archiver (are you on a beamline computer?), or the <b>Archiver address</b> in the
+    settings is wrong. The normal one is <code>pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval</code>.</p>
+  <p class="q">One PV says "no data" or "could not read"</p>
+  <p>The PV name is probably wrong (check it in CSS), or that PV is not archived. Fix the name in the PV settings tab,
+    export, and run again.</p>
+  <p class="q">"PV name not set yet" in the table</p>
+  <p>That line still has <code>ADD-PV-NAME-HERE</code>. Fill in the name (<a href="#pvs">section 5</a>).</p>
+  <p class="q">Error "JSON" or "Expecting ',' delimiter" when running the report</p>
+  <p>The settings file was edited by hand and has a missing or extra comma. Easiest fix: open any report, click
+    <b>PV settings</b> &rarr; <b>Import…</b>. If the file can't be read, it tells you where the mistake is.
+    Otherwise fix it in the tab and <b>Export</b> again.</p>
+  <p class="q">My settings in the PV settings tab are gone</p>
+  <p>They are kept per browser and computer. A different browser, another computer or clearing the browser
+    history removes them. Use <b>Import…</b> with your exported <code>.json</code> file.</p>
+  <p class="q">My notes in the report are gone</p>
+  <p>Notes are only kept with <b>Save page</b>. Open the <code>..._notes.html</code> file it downloaded.</p>
+  <p class="q">"No such file" with --config</p>
+  <p>The <code>.json</code> file is not in the folder where you run the command. Move it there, or give the whole
+    path, e.g. <code>--config ~/Downloads/cryocooler_only.json</code>.</p>
+</section>
+
+<section id="ref">
+  <h2>10. All commands</h2>
+  <p>Run these in a Terminal, in the program folder (<code>cd auto-beamline-notetaker</code>).</p>
+  <table>
+    <tr><th>Command</th><th>What it does</th></tr>
+    <tr><td><code>pixi run report</code></td><td>report of the last 14 days (or "Days" in the settings)</td></tr>
+    <tr><td><code>pixi run report --since 2026-12-01 --until 2026-12-15</code></td><td>report of Dec 1-14</td></tr>
+    <tr><td><code>... --config cryo.json</code></td><td>use your own PV list</td></tr>
+    <tr><td><code>... -o my_report.html</code></td><td>choose the report file name</td></tr>
+    <tr><td><code>... --save-csv dec.csv</code></td><td>also keep the numbers in a file</td></tr>
+    <tr><td><code>... --from-csv dec.csv</code></td><td>make the report from that file (no archiver needed)</td></tr>
+    <tr><td><code>pixi run report-demo</code></td><td>make the demo page with made-up data (<code>examples/pv_report_demo.html</code>)</td></tr>
+    <tr><td><code>git pull</code></td><td>get the newest version of the program</td></tr>
+  </table>
+</section>
+
+</main>
+</div>
+
+<script>
+  // copy buttons on the command boxes
+  document.querySelectorAll(".cmd").forEach(function (box) {
+    var text = box.textContent;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = "Copy";
+    b.addEventListener("click", function () {
+      var done = function () { b.textContent = "Copied"; b.classList.add("done");
+        setTimeout(function () { b.textContent = "Copy"; b.classList.remove("done"); }, 1500); };
+      if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(text).then(done); return; }
+      var area = document.createElement("textarea");
+      area.value = text; document.body.appendChild(area); area.select();
+      document.execCommand("copy"); area.remove(); done();
+    });
+    box.appendChild(b);
+  });
+</script>
+</body>
+</html>

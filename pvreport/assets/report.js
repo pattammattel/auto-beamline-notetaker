@@ -96,4 +96,5 @@
     if (action === "print") { showTab("report"); window.print(); }
     if (action === "save") { save(); }
   });
+  if (location.hash === "#settings") { showTab("settings"); }  // link straight to the PV settings tab
 })();

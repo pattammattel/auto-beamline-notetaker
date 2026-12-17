@@ -124,6 +124,9 @@ The original `.jsonl` log is never changed. The notebook is a separate file.
 
 ## PV reports from the archiver
 
+**New users: start with the [user guide](docs/pv_report_guide.html)** (open `docs/pv_report_guide.html` in a browser):
+step-by-step, with screenshots and copy buttons for the commands.
+
 `python -m pvreport` reads beamline PVs from the EPICS archiver (with `arvpyf`) and writes one HTML page,
 like the HXN CSS reports: one page per group (storage ring beam, cryocooler, mono temperature and vacuum,
 beam stability X / Y, M1 mirror temperature, FE xBPM sigma, B/C-hutch xBPM sigma, orbit feedback, flight tube), each with stacked charts on one
@@ -185,6 +188,7 @@ PVs that gave no data.
 | `pvreport/get_data.py` | PV data from the archiver, a CSV file, or demo data |
 | `pvreport/render_report.py` | writes the PV report page (charts, tables, notes) |
 | `pvreport/assets/report.css`, `report.js` | look of the report, value read-out, Print / PDF, Save page |
+| `docs/pv_report_guide.html`, `docs/images/` | user guide for the PV report (plain language, screenshots) |
 | `pvreport/assets/settings.js` | the PV settings tab: edit, name, import and export settings |
 | `pvreport/config.json` | archiver address, time zone, and the PV groups |
 

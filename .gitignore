@@ -8,3 +8,4 @@ notes_*.pdf
 pv_report_*.html
 pv_report_*.pdf
 !examples/pv_report_demo.html
+!docs/pv_report_guide.html
