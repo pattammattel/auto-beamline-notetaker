@@ -1,4 +1,5 @@
 import datetime
+import json
 import os
 import re
 import sys
@@ -6,7 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
-from pvreport import demo_data, load_config, read_csv, render_report, report_pvs, summarize, write_csv  # noqa: E402
+from pvreport import demo_data, load_config, make_report, read_csv, render_report, report_pvs, summarize, write_csv  # noqa: E402
 from pvreport.get_data import archiver_http_url  # noqa: E402
 from pvreport.render_report import downsample  # noqa: E402
 
@@ -56,6 +57,17 @@ class PvReportTests(unittest.TestCase):
         page = render_report(params, {}, T0, T0 + DAY, source="demo")
         self.assertIn('id="report-config"', page)
         self.assertIn('data-tab="settings"', page)
+
+    def test_report_goes_to_the_report_folder_of_the_settings(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "cryo.json")
+            out = os.path.join(folder, "reports", "cryo")
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump({"report_folder": out, "groups": [{"title": "Cryo", "pvs": [
+                    {"label": "Beam", "pv": "SR:C03-BI{DCCT:1}I:Real-I", "unit": "mA"}]}]}, f)
+            written = make_report("2026-12-01", "2026-12-02", config_path=path, demo=True)
+            self.assertEqual(written, os.path.join(out, "pv_report_cryo_20261201_20261202.html"))
+            self.assertTrue(os.path.exists(written))
 
     def test_placeholder_pv_names_are_not_read(self):
         params = load_config()

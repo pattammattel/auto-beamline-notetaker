@@ -1,5 +1,6 @@
 """pvreport: an HTML report (one page per group of PVs) from archived beamline PV data, printable as PDF."""
 import datetime
+import os
 
 from .get_data import (load_config, slug, report_pvs, parse_time, fetch_archiver, read_csv, write_csv,
                        demo_data)
@@ -17,7 +18,8 @@ def make_report(since=None, until=None, out_path=None, config_path=None, from_cs
     Args:
         since, until: period, text ("2026-12-01", "2026-12-14 08:00") or datetime; default: the last
             default_days days (config) up to now
-        out_path: HTML file to write (default: pv_report_<settings name>_<since>_<until>.html here)
+        out_path: HTML file to write (default: pv_report_<settings name>_<since>_<until>.html in the
+            settings' report_folder, or here when that is empty)
         config_path: settings JSON (default: pvreport/config.json); make your own in the PV settings tab
         from_csv: read the data from this CSV file (made with save_csv) instead of the archiver
         save_csv: also save the archiver data to this CSV file (to make the report on another computer)
@@ -53,7 +55,11 @@ def make_report(since=None, until=None, out_path=None, config_path=None, from_cs
             write_csv(save_csv, data)
 
     # 3. page
-    out_path = out_path or f"pv_report_{slug(params['name'])}_{since:%Y%m%d}_{until:%Y%m%d}.html"
+    if not out_path:
+        folder = os.path.expanduser(params.get("report_folder", "").strip())
+        if folder:
+            os.makedirs(folder, exist_ok=True)
+        out_path = os.path.join(folder, f"pv_report_{slug(params['name'])}_{since:%Y%m%d}_{until:%Y%m%d}.html")
     page = render_report(params, data, since, until, problems, source)
     with open(out_path, "w", encoding="utf-8") as f:
         f.write(page)

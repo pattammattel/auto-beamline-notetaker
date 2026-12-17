@@ -133,7 +133,7 @@
     if (!name || !name.trim()) { return; }
     var base = store[current];
     name = uniqueName(name.trim());
-    store[name] = {name: name, title: base.title, archiver_url: base.archiver_url, timezone: base.timezone,
+    store[name] = {name: name, title: base.title, archiver_url: base.archiver_url, timezone: base.timezone, report_folder: base.report_folder,
       default_days: base.default_days, plot_points: base.plot_points,
       groups: [{title: "New page", pvs: [{label: "", pv: "", unit: ""}]}]};
     current = name;
@@ -251,6 +251,8 @@
       return el("label", {"class": "set-field"}, [el("span", {text: label}),
         textInput(cfg[key], placeholder, function (v) {
           if (number) { var n = parseFloat(v); if (isFinite(n)) { cfg[key] = n; } else { delete cfg[key]; } } else { cfg[key] = v; }
+          var old = box.querySelector(".set-howto");
+          if (old) { old.replaceWith(howTo(cfg)); }
         })]);
     }
     return el("div", {"class": "set-general"}, [
@@ -258,7 +260,9 @@
       field("Report title", "title", "HXN beamline report"),
       field("Archiver address", "archiver_url", "pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval"),
       field("Time zone", "timezone", "US/Eastern"),
-      field("Days (when no dates given)", "default_days", "14", true)]);
+      field("Days (when no dates given)", "default_days", "14", true),
+      field("Report save folder (empty = the folder you run the command in)", "report_folder",
+        "e.g. /nsls2/data/hxn/shared/reports or ~/pv_reports")]);
   }
 
   function howTo(cfg) {
@@ -267,7 +271,8 @@
     return el("div", {"class": "set-howto"}, [
       el("p", {text: cfg.groups.length + " pages, " + pvs + " PVs" + (missing ? ", " + missing + " PV names still missing" : "") + "."}),
       el("p", {text: "To use these settings: Export, put " + fileName(cfg.name) +
-        " in the auto-beamline-notetaker folder, then run:"}),
+        " in the auto-beamline-notetaker folder, then run" +
+        (cfg.report_folder ? " (the report is saved in " + cfg.report_folder + "):" : ":")}),
       el("code", {text: "pixi run report --config " + fileName(cfg.name) + " --since 2026-12-01 --until 2026-12-15"})]);
   }
 

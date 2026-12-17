@@ -155,6 +155,10 @@ The **PV settings** tab in the report page lets you choose which PVs are in the 
 - To make a report with them, put the file in this folder and run
   `pixi run report --config cryocooler_only.json --since 2026-12-01 --until 2026-12-15`. The report is then
   called `pv_report_cryocooler_only_20261201_20261215.html`.
+- **Report save folder**: where the report is written (e.g. `/nsls2/data/hxn/shared/reports` or `~/pv_reports`;
+  made if missing). Empty = the folder you run the command in. With this in the `.json` file a scheduled job
+  only needs `pixi run report --config cryocooler_only.json` (last 14 days, saved in that folder). `-o` still
+  wins when given.
 
 To start without the archiver, open `examples/pv_report_demo.html` (made-up data, kept in the repo) and use its
 PV settings tab. `pixi run report-demo` makes it again.

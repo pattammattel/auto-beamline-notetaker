@@ -4,6 +4,7 @@
   "title": "HXN beamline report",
   "archiver_url": "pbraw://epics-services-hxn.nsls2.bnl.local:10368/retrieval",
   "timezone": "US/Eastern",
+  "report_folder": "",
   "default_days": 14,
   "plot_points": 1200,
   "groups": [
